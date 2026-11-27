@@ -4,7 +4,7 @@
 
 **A focused review loop, not a fresh repository scan.**
 
-[![Version](https://img.shields.io/badge/source-v0.2.0-315d85?style=flat-square)](CHANGELOG.md) [![Local tests](https://img.shields.io/badge/local%20tests-35%20passed-238636?style=flat-square)](tests/) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/source-v0.2.0-315d85?style=flat-square)](CHANGELOG.md) [![Local tests](https://img.shields.io/badge/local%20tests-35%20passed-238636?style=flat-square)](tests/) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
