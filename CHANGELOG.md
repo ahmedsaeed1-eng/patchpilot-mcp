@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- Added JavaScript/JSX/TypeScript/TSX static syntax checks using Tree-sitter.
+- Added conservative Python mutable-default, bare-except, builtin-shadowing and unused-local hints.
+- Extended Git diff review to rename, C-style quoted paths and mode-only records.
+- Added caller-supplied open findings with explicit coverage, changed-only compatibility and SARIF export.
+- Added 4 Hypothesis property checks and Ruff/Black CI gates.
+- Prepared registry metadata and a manual, opt-in trusted-publishing workflow; no package publication claimed.
+
 ## 0.2.0
 
 - Added strict JSON grammar and decoded duplicate-key checks with line and column coordinates.

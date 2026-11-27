@@ -1,16 +1,26 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "patchpilot-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Incremental review of explicit source and unified diff text."
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Ahmed Saeed"}]
-dependencies = ["mcp==1.29.0", "pydantic>=2.11,<3"]
+dependencies = [
+    "mcp==1.29.0",
+    "pydantic>=2.11,<3",
+    "tree-sitter==0.25.2",
+    "tree-sitter-javascript==0.25.0",
+    "tree-sitter-typescript==0.23.2",
+]
+
+[project.optional-dependencies]
+test = ["mcp==1.29.0", "hypothesis>=6,<7", "ruff==0.17.6", "black==26.10.1"]
 
 [project.scripts]
 patchpilot = "patchpilot.__main__:main"
@@ -21,3 +31,12 @@ Repository = "https://github.com/ahmedsaeed1-eng/patchpilot-mcp"
 
 [tool.setuptools.packages.find]
 include = ["patchpilot*"]
+
+[tool.black]
+target-version = ["py310"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
