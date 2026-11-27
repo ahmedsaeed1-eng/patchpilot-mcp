@@ -1,0 +1,73 @@
+{
+  "complete_snapshot": true,
+  "previous_manifest": [
+    {
+      "path": "inventory.py",
+      "digest": "b60befe3c17136694195e4330c4ec238d5e3647aa00fc904a8bbfc278ba200b4",
+      "language": "python",
+      "complete": true,
+      "start_line": 1,
+      "reviewed": true,
+      "review_profile": "0.3.0/python-threshold=10"
+    },
+    {
+      "path": "sample.ts",
+      "digest": "e43ae3d58f509ec2ca5e55348bf3424e05f7ee6f178569de800da59604e0dd94",
+      "language": "typescript",
+      "complete": true,
+      "start_line": 1,
+      "reviewed": true,
+      "review_profile": "0.3.0/python-threshold=10"
+    },
+    {
+      "path": "settings.json",
+      "digest": "871fd34878fb803bdb1a49e38c5d9dc171c75de83ae605cae692de7d6837b84d",
+      "language": "json",
+      "complete": true,
+      "start_line": 1,
+      "reviewed": true,
+      "review_profile": "0.3.0/python-threshold=10"
+    },
+    {
+      "path": "tests/test_inventory.py",
+      "digest": "2215bf057884a36c6bf41abecc1c0b56dca50a9d2c8c8860b1637ceeb43fa217",
+      "language": "python",
+      "complete": true,
+      "start_line": 1,
+      "reviewed": true,
+      "review_profile": "0.3.0/python-threshold=10"
+    }
+  ],
+  "previous_findings": [
+    {
+      "code": "JS_TS_SYNTAX",
+      "severity": "error",
+      "evidence": "fact",
+      "path": "sample.ts",
+      "line": 1,
+      "message": "Text does not match the selected grammar.",
+      "recommendation": "Check the syntax and surrounding context for the chosen language.",
+      "column": 8,
+      "id": "pp-7ebfb1005a143d70f059e8c2",
+      "state": "current"
+    }
+  ],
+  "entries": [
+    {
+      "path": "inventory.py",
+      "source": "def low_stock(quantity):\n    if quantity is None:\n        return False\n    return quantity <= 5\n\n"
+    },
+    {
+      "path": "tests/test_inventory.py",
+      "source": "def test_low_stock():\n    assert low_stock(4)\n    assert low_stock(5)\n"
+    },
+    {
+      "path": "settings.json",
+      "digest": "871fd34878fb803bdb1a49e38c5d9dc171c75de83ae605cae692de7d6837b84d"
+    },
+    {
+      "path": "sample.ts",
+      "source": "const x: number = 1;\n"
+    }
+  ]
+}

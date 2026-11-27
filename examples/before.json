@@ -1,0 +1,21 @@
+{
+  "complete_snapshot": true,
+  "entries": [
+    {
+      "path": "inventory.py",
+      "source": "def low_stock(quantity):\n    return quantity < 5\n\n"
+    },
+    {
+      "path": "tests/test_inventory.py",
+      "source": "def test_low_stock():\n    assert low_stock(4)\n"
+    },
+    {
+      "path": "settings.json",
+      "source": "{\"quantity\":5}\n"
+    },
+    {
+      "path": "sample.ts",
+      "source": "const x: = ;\n"
+    }
+  ]
+}
