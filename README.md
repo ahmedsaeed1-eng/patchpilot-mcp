@@ -243,5 +243,6 @@ Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Pyth
 
 Version 0.3.0 preserves the existing four MCP tools and CLI commands, adds two tools, and keeps the old manifest fields. Review profiles now use 0.3.0, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
 
+The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; the package has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).

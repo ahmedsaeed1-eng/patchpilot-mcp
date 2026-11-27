@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.ahmedsaeed1-eng/patchpilot-mcp",
+  "title": "PatchPilot MCP",
+  "description": "Incremental, local review of supplied diffs and source, with syntax and maintainability findings.",
+  "repository": {
+    "url": "https://github.com/ahmedsaeed1-eng/patchpilot-mcp",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "patchpilot-mcp",
+      "version": "0.3.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

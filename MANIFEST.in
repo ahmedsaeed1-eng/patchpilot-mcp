@@ -1,0 +1,4 @@
+include LICENSE README.md CHANGELOG.md THIRD_PARTY.md server.json
+recursive-include assets *.svg
+recursive-include examples *.diff *.json *.ts
+recursive-include tests *.py
