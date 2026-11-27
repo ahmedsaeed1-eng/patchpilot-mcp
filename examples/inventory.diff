@@ -1,0 +1,19 @@
+diff --git a/inventory.py b/inventory.py
+index 1111111..2222222 100644
+--- a/inventory.py
++++ b/inventory.py
+@@ -1,3 +1,5 @@
+ def low_stock(quantity):
+-    return quantity < 5
++    if quantity is None:
++        return False
++    return quantity <= 5
+ 
+diff --git a/tests/test_inventory.py b/tests/test_inventory.py
+index 1111111..2222222 100644
+--- a/tests/test_inventory.py
++++ b/tests/test_inventory.py
+@@ -1,2 +1,3 @@
+ def test_low_stock():
+     assert low_stock(4)
++    assert low_stock(5)
