@@ -14,6 +14,12 @@ PatchPilot helps coding agents and developers inspect *explicitly supplied chang
 
 > **Review contract:** your agent supplies the diff and the affected source, PatchPilot returns observations and next actions. The agent decides what to fix and runs the relevant project tests.
 
+## Watch the local review loop
+
+![Live PatchPilot v0.3 CLI demo](assets/demo.gif)
+
+The demonstration uses the actual v0.3 CLI with [before](examples/before.json) and [after](examples/after.json) snapshot fixtures, including a TypeScript grammar diagnostic and changed-only recheck. Local fixture data only; results are not a remote project audit.
+
 ## Review a change in four steps
 
 1. **Capture.** Supply a unified diff of only the current edit.
