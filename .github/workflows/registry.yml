@@ -15,15 +15,15 @@ jobs:
       contents: read
       id-token: write
     steps:
-      - name: Check out immutable v0.4.1 release
+      - name: Check out immutable v0.4.2 release
         uses: actions/checkout@v4
         with:
-          ref: 9da7e6fafeac317452087347cdfd57d2dead779c
+          ref: d26bc379e6d57eae7cdc195e79552b852d594763
           persist-credentials: false
       - name: Verify release metadata and public package
         shell: bash
         run: |
-          test "$(git rev-parse HEAD)" = 9da7e6fafeac317452087347cdfd57d2dead779c
+          test "$(git rev-parse HEAD)" = d26bc379e6d57eae7cdc195e79552b852d594763
           python - <<'PY'
           import json
           import urllib.request
@@ -31,15 +31,15 @@ jobs:
 
           metadata = json.loads(Path("server.json").read_text(encoding="utf-8"))
           assert metadata["name"] == "io.github.ahmedsaeed1-eng/patchpilot-mcp"
-          assert metadata["version"] == "0.4.1"
+          assert metadata["version"] == "0.4.2"
           package, = metadata["packages"]
           assert package["registryType"] == "pypi"
           assert package["identifier"] == "patchpilot-mcp"
-          assert package["version"] == "0.4.1"
-          with urllib.request.urlopen("https://pypi.org/pypi/patchpilot-mcp/0.4.1/json", timeout=30) as response:
+          assert package["version"] == "0.4.2"
+          with urllib.request.urlopen("https://pypi.org/pypi/patchpilot-mcp/0.4.2/json", timeout=30) as response:
               info = json.load(response)["info"]
           assert info["name"] == "patchpilot-mcp"
-          assert info["version"] == "0.4.1"
+          assert info["version"] == "0.4.2"
           assert "<!-- mcp-name: io.github.ahmedsaeed1-eng/patchpilot-mcp -->" in info["description"]
           PY
       - name: Download checksum-pinned official publisher
