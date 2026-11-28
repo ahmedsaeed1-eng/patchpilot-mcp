@@ -6,7 +6,7 @@
 
 **A focused review loop, not a fresh repository scan.**
 
-[![Version](https://img.shields.io/badge/source-v0.4.1-315d85?style=flat-square)](CHANGELOG.md) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
+[![Version](https://img.shields.io/badge/source-v0.4.1-315d85?style=flat-square)](CHANGELOG.md) [![PyPI](https://img.shields.io/pypi/v/patchpilot-mcp?style=flat-square&color=3776ab)](https://pypi.org/project/patchpilot-mcp/) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v0.4.1-7047b5?style=flat-square)](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
@@ -16,13 +16,13 @@ PatchPilot helps coding agents and developers inspect *explicitly supplied chang
 
 ## Quick start (3 steps)
 
-**1. Install** the source in your Python 3.10+ environment:
+**1. Install** the published package in your Python 3.10+ environment:
 
 ```sh
-git clone https://github.com/ahmedsaeed1-eng/patchpilot-mcp.git
-cd patchpilot-mcp
-python -m pip install .
+python -m pip install patchpilot-mcp==0.4.1
 ```
+
+Alternatively, [download the exact v0.4.1 GitHub release](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/releases/tag/v0.4.1) and install from source.
 
 **2. Connect** your coding assistant (Codex example):
 
@@ -31,7 +31,7 @@ codex mcp add patchpilot -- patchpilot-mcp
 codex mcp list
 ```
 
-**3. Review** your current edit in the host: select `review_changed`, provide the unified diff and complete affected source, then address observations and run focused project tests. For a manual local trial:
+**3. Review** your current edit in the host: select `review_changed`, provide the unified diff and complete affected source, then address observations and run focused project tests. For a manual local trial from the source checkout:
 
 ```sh
 python -m patchpilot changed < examples/changed.json
@@ -347,6 +347,6 @@ Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Pyth
 
 Version 0.4.1 preserves all twelve tools and older public Python imports while splitting analysis implementation. Version 0.4.0 introduced six additional tools and one manually selected prompt; 0.4.1 retains these and the manifest fields. Review profiles now include 0.4.1 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
 
-The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; this 0.4.1 release has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
+Version 0.4.1 is published on [PyPI](https://pypi.org/project/patchpilot-mcp/0.4.1/), [GitHub Releases](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/releases/tag/v0.4.1), and the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) under `io.github.ahmedsaeed1-eng/patchpilot-mcp`. The registry listing points to the PyPI package through the [server.json](server.json) metadata. See the successful [PyPI release workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127113811) and [registry publication workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127459267). These manually dispatched workflows use trusted publishing and GitHub OIDC; publishing is not triggered by ordinary pushes. The registry workflow is pinned to the tested v0.4.1 commit and validates package metadata; future releases must update that pin deliberately.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).
