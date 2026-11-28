@@ -1,0 +1,57 @@
+name: Publish verified release to MCP Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  registry:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out immutable v0.4.1 release
+        uses: actions/checkout@v4
+        with:
+          ref: 9da7e6fafeac317452087347cdfd57d2dead779c
+          persist-credentials: false
+      - name: Verify release metadata and public package
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = 9da7e6fafeac317452087347cdfd57d2dead779c
+          python - <<'PY'
+          import json
+          import urllib.request
+          from pathlib import Path
+
+          metadata = json.loads(Path("server.json").read_text(encoding="utf-8"))
+          assert metadata["name"] == "io.github.ahmedsaeed1-eng/patchpilot-mcp"
+          assert metadata["version"] == "0.4.1"
+          package, = metadata["packages"]
+          assert package["registryType"] == "pypi"
+          assert package["identifier"] == "patchpilot-mcp"
+          assert package["version"] == "0.4.1"
+          with urllib.request.urlopen("https://pypi.org/pypi/patchpilot-mcp/0.4.1/json", timeout=30) as response:
+              info = json.load(response)["info"]
+          assert info["name"] == "patchpilot-mcp"
+          assert info["version"] == "0.4.1"
+          assert "<!-- mcp-name: io.github.ahmedsaeed1-eng/patchpilot-mcp -->" in info["description"]
+          PY
+      - name: Download checksum-pinned official publisher
+        shell: bash
+        run: |
+          curl --fail --show-error --silent --location --max-time 90 \
+            https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/mcp-publisher.tar.gz"
+          printf '%s  %s\n' ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59 "$RUNNER_TEMP/mcp-publisher.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/mcp-publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Login and publish to official registry
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc --registry=https://registry.modelcontextprotocol.io
+          "$RUNNER_TEMP/mcp-publisher" publish server.json --registry=https://registry.modelcontextprotocol.io
