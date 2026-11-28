@@ -70,7 +70,13 @@ DIFF_FILE = obj(
         "new_mode": NS,
     }
 )
-SOURCE_BASE = {"path": S, "syntax_ok": NB, "lines": NONNEG, **BASIC}
+SOURCE_BASE = {
+    "path": S,
+    "syntax_ok": NB,
+    "lines": NONNEG,
+    "omitted_findings": NONNEG,
+    **BASIC,
+}
 POLICY_DIAGNOSTIC = obj(
     {"line": NONNEG, "code": S, "reason": S}, ["line", "code", "reason"]
 )
@@ -174,6 +180,7 @@ DEFS = {
             "coverage_statuses": arr(S),
             **BASIC,
             "omitted_findings": NONNEG,
+            "omitted_source_findings": NONNEG,
             "outside_changed_findings": arr(ref("Finding")),
             "omitted_outside_findings": NONNEG,
             "suppressed_findings": arr(ref("Finding")),
@@ -202,6 +209,7 @@ DEFS = {
             "files": arr(COVERAGE_FILE),
             **BASIC,
             "omitted_findings": NONNEG,
+            "omitted_source_findings": NONNEG,
             "open_findings": arr(ref("Finding")),
             "omitted_open_findings": NONNEG,
             "suppressed_findings": arr(ref("Finding")),
@@ -282,7 +290,7 @@ DEFS = {
 }
 SCHEMA = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://github.com/ahmedsaeed1-eng/patchpilot-mcp/blob/main/schemas/tool-results-v0.4.json",
+    "$id": "https://github.com/ahmedsaeed1-eng/patchpilot-mcp/blob/main/schemas/tool-results-v0.4.1.json",
     "title": "PatchPilot v0.4 Public Tool Result Contracts",
     "description": "Required stable result fields; additive output fields may appear.",
     "$defs": DEFS,
@@ -293,7 +301,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--check", action="store_true")
     args = p.parse_args()
-    path = Path(__file__).resolve().parents[1] / "schemas/tool-results-v0.4.json"
+    path = Path(__file__).resolve().parents[1] / "schemas/tool-results-v0.4.1.json"
     rendered = json.dumps(SCHEMA, indent=2, ensure_ascii=True, sort_keys=True) + "\n"
     if args.check:
         return 0 if path.read_text(encoding="utf-8") == rendered else 1

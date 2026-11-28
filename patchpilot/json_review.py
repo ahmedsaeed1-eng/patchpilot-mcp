@@ -4,6 +4,7 @@ from bisect import bisect_right
 import json
 import re
 from .analysis import bounded, finding, InputError, MAX_FINDINGS
+from .common import no_input
 
 MAX_DEPTH = 100
 NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?")
@@ -56,7 +57,7 @@ class Inspector:
         self.ws()
         c = self.peek()
         if c == "{":
-            self.object(depth)
+            self.object_value(depth)
         elif c == "[":
             self.array(depth)
         elif c == '"':
@@ -72,7 +73,7 @@ class Inspector:
                 raise JsonSyntax("Expected a JSON value", self.i)
             self.i = m.end()
 
-    def object(self, depth):
+    def object_value(self, depth):
         self.i += 1
         self.ws()
         if self.peek() == "}":
@@ -85,7 +86,7 @@ class Inspector:
             if self.peek() != '"':
                 raise JsonSyntax("Expected a quoted object key", offset)
             key = self.string()
-            if key in seen and len(self.findings) < MAX_FINDINGS:
+            if key in seen:
                 line, col = self.location(offset)
                 first, first_col = self.location(seen[key])
                 f = finding(
@@ -124,10 +125,18 @@ class Inspector:
             self.require(",")
 
 
-def review_json(source: str, path: str = "document.json", start_line: int = 1) -> dict:
+def review_json(
+    source: str,
+    path: str = "document.json",
+    start_line: int = 1,
+    *,
+    complete: bool = False,
+) -> dict:
     lines = bounded(source, name="source")
     if not 1 <= start_line <= 10**8 or not path or len(path) > 1024:
         raise InputError("Invalid path label or line offset")
+    if source == "" and not complete:
+        return no_input(path)
     visitor = Inspector(source, path, start_line)
     syntax_ok = True
     try:
@@ -154,6 +163,12 @@ def review_json(source: str, path: str = "document.json", start_line: int = 1) -
         syntax_ok=syntax_ok,
         lines=len(lines),
         findings=visitor.findings[:MAX_FINDINGS],
+        omitted_findings=max(0, len(visitor.findings) - MAX_FINDINGS),
+        coverage=(
+            "checked_incomplete_findings"
+            if len(visitor.findings) > MAX_FINDINGS
+            else "checked_complete"
+        ),
         limitations=[
             "JSON grammar and duplicate object-key tokens only; no schema or business-rule validation.",
             "Duplicate-key observations are limited to the parsed input and scoped to each object.",

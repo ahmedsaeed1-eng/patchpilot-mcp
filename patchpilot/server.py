@@ -182,7 +182,7 @@ def review_source(
     ) = None,
     config_toml: str | None = None,
     start_line: int = 1,
-    complete: bool = True,
+    complete: bool | None = None,
     complexity_threshold: int = 10,
 ) -> dict[str, Any]:
     """Review explicit source with optional supplied TOML policy, immutable syntax diagnostics and reported heuristic suppressions."""

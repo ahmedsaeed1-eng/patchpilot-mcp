@@ -1,0 +1,10 @@
+{
+  "diff": "diff --git a/inventory.py b/inventory.py\n--- a/inventory.py\n+++ b/inventory.py\n@@ -1,4 +1,4 @@\n import math\n \n-def items(values=None):\n+def items(values=[]):\n     return values\n",
+  "entries": [
+    {
+      "path": "inventory.py",
+      "source": "import math\n\ndef items(values=[]):\n    return values\n",
+      "previous_source": "import math\n\ndef items(values=None):\n    return values\n"
+    }
+  ]
+}

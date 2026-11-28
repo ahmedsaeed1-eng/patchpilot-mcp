@@ -31,9 +31,7 @@ def sha256(source: str) -> str:
     return hashlib.sha256(source.encode("utf-8")).hexdigest()
 
 
-def synthetic_project() -> tuple[dict[str, str], dict[str, str], list[str]]:
-    """60 invented files: 48 small Python modules, 8 JSON configs, 4 TS modules."""
-    before: dict[str, str] = {}
+def _synthetic_python(before):
     for i in range(48):
         pieces = [
             '"""Synthetic inventory analytics module. وحدة تجريبية."""\n',
@@ -49,6 +47,9 @@ def synthetic_project() -> tuple[dict[str, str], dict[str, str], list[str]]:
                 f"    return adjusted * {j + 2}\n\n"
             )
         before[f"src/module_{i:02d}.py"] = "".join(pieces)
+
+
+def _synthetic_json(before):
     for i in range(8):
         value = {
             "label": f"Synthetic warehouse {i} / مستودع",
@@ -62,6 +63,9 @@ def synthetic_project() -> tuple[dict[str, str], dict[str, str], list[str]]:
             # One known warning already exists before the edit and is unchanged.
             content = content.replace('"label": ', '"label": "prior",\n  "label": ', 1)
         before[f"config/warehouse_{i:02d}.json"] = content
+
+
+def _synthetic_typescript(before):
     for i in range(4):
         pieces = ["// Synthetic frontend calculations\n"]
         for j in range(24):
@@ -72,6 +76,14 @@ def synthetic_project() -> tuple[dict[str, str], dict[str, str], list[str]]:
                 "}\n\n"
             )
         before[f"web/module_{i:02d}.ts"] = "".join(pieces)
+
+
+def synthetic_project() -> tuple[dict[str, str], dict[str, str], list[str]]:
+    """60 invented files: 48 small Python modules, 8 JSON configs, 4 TS modules."""
+    before: dict[str, str] = {}
+    _synthetic_python(before)
+    _synthetic_json(before)
+    _synthetic_typescript(before)
     after = dict(before)
     after["src/module_03.py"] = before["src/module_03.py"].replace(
         "OPTIONS = {'priority': 3, 'active': True}",
@@ -287,7 +299,7 @@ def labeled_checks(runner: Runner, cases_path: Path) -> dict:
     }
 
 
-def main() -> None:
+def _arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--project-dir",
@@ -319,17 +331,10 @@ def main() -> None:
     args = parser.parse_args()
     if args.repeats < 3 or args.warmups < 0:
         parser.error("Use at least 3 repeats and nonnegative warmups")
-    project = args.project_dir.resolve()
-    out = args.out.resolve()
-    out.mkdir(parents=True, exist_ok=True)
-    version = re.search(
-        r'^version\s*=\s*"([^"]+)"',
-        (project / "pyproject.toml").read_text(encoding="utf-8"),
-        re.MULTILINE,
-    )
-    if not version:
-        raise RuntimeError("PatchPilot pyproject.toml version not found")
-    runner = Runner(project, args.python)
+    return args
+
+
+def _prepare_inputs(runner, out):
     before, after, changed = synthetic_project()
     diff = explicit_diff(before, after, changed)
 
@@ -363,7 +368,21 @@ def main() -> None:
     for filename, payload in inputs.items():
         (out / filename).write_bytes(payload)
     (out / "baseline-output.json").write_bytes(compact(prior))
-    paths = {"full": full, "incremental": incremental}
+    return (
+        before,
+        after,
+        changed,
+        diff,
+        baseline,
+        full,
+        prior,
+        baseline_ns,
+        baseline_response_size,
+        incremental,
+    )
+
+
+def _measure(args, runner, out, paths, diff):
     timings: dict[str, list[int]] = {k: [] for k in paths}
     result_report = {}
     diff_report = {}
@@ -383,10 +402,12 @@ def main() -> None:
     for name, report in result_report.items():
         (out / f"{name}-output.json").write_bytes(compact(report))
     (out / "diff-output.json").write_bytes(compact(diff_report["full"]))
-    full_report, incremental_report = (
-        result_report["full"],
-        result_report["incremental"],
-    )
+    return timings, result_report, diff_report, response_sizes
+
+
+def _verify_equivalence(
+    before, after, changed, prior, full_report, incremental_report, diff_report
+):
     assert prior["checked_files"] == len(before), "baseline did not check all files"
     assert full_report["checked_files"] == len(
         after
@@ -416,7 +437,9 @@ def main() -> None:
             assert f["status"] == "changed" and f.get("syntax_ok") is True
         else:
             assert f["status"] == "unchanged" and f["coverage"] == "not_rechecked"
-    tokenizer, token_info = tokenizer_info(args.tokenizer)
+
+
+def _summarize_paths(paths, tokenizer, diff, response_sizes, result_report, timings):
     measured = {
         name: {
             "snapshot": payload_metrics([payload], tokenizer),
@@ -429,6 +452,73 @@ def main() -> None:
         }
         for name, payload in paths.items()
     }
+    return measured
+
+
+def _workload(after, changed, diff_report, full_report):
+    return {
+        "synthetic": True,
+        "files": len(after),
+        "languages": dict(Counter(p.rsplit(".", 1)[1] for p in after)),
+        "changed_files": changed,
+        "unmodified_files": len(after) - len(changed),
+        "full_source_utf8_bytes": sum(
+            len(source.encode("utf-8")) for source in after.values()
+        ),
+        "changed_source_utf8_bytes": sum(
+            len(after[p].encode("utf-8")) for p in changed
+        ),
+        "diff_totals": diff_report["full"]["totals"],
+        "open_findings_match": True,
+        "full_and_incremental_manifests_equal": True,
+        "same_diff_results_match": True,
+        "open_findings": [
+            {k: f.get(k) for k in ("id", "code", "path", "line", "column")}
+            for f in full_report["open_findings"]
+        ],
+    }
+
+
+def main() -> None:
+    args = _arguments()
+    project = args.project_dir.resolve()
+    out = args.out.resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    version = re.search(
+        r'^version\s*=\s*"([^"]+)"',
+        (project / "pyproject.toml").read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    if not version:
+        raise RuntimeError("PatchPilot pyproject.toml version not found")
+    runner = Runner(project, args.python)
+    (
+        before,
+        after,
+        changed,
+        diff,
+        baseline,
+        full,
+        prior,
+        baseline_ns,
+        baseline_response_size,
+        incremental,
+    ) = _prepare_inputs(runner, out)
+    paths = {"full": full, "incremental": incremental}
+    timings, result_report, diff_report, response_sizes = _measure(
+        args, runner, out, paths, diff
+    )
+    full_report, incremental_report = (
+        result_report["full"],
+        result_report["incremental"],
+    )
+    _verify_equivalence(
+        before, after, changed, prior, full_report, incremental_report, diff_report
+    )
+    tokenizer, token_info = tokenizer_info(args.tokenizer)
+    measured = _summarize_paths(
+        paths, tokenizer, diff, response_sizes, result_report, timings
+    )
     a = measured["full"]["total_input"]
     b = measured["incremental"]["total_input"]
     reduction = {k: round(100 * (a[k] - b[k]) / a[k], 3) for k in a}
@@ -456,27 +546,7 @@ def main() -> None:
             "os": platform.system(),
             "architecture": platform.machine(),
         },
-        "workload": {
-            "synthetic": True,
-            "files": len(after),
-            "languages": dict(Counter(p.rsplit(".", 1)[1] for p in after)),
-            "changed_files": changed,
-            "unmodified_files": len(after) - len(changed),
-            "full_source_utf8_bytes": sum(
-                len(source.encode("utf-8")) for source in after.values()
-            ),
-            "changed_source_utf8_bytes": sum(
-                len(after[p].encode("utf-8")) for p in changed
-            ),
-            "diff_totals": diff_report["full"]["totals"],
-            "open_findings_match": True,
-            "full_and_incremental_manifests_equal": True,
-            "same_diff_results_match": True,
-            "open_findings": [
-                {k: f.get(k) for k in ("id", "code", "path", "line", "column")}
-                for f in full_report["open_findings"]
-            ],
-        },
+        "workload": _workload(after, changed, diff_report, full_report),
         "baseline_one_time": baseline_metrics,
         "measurement": {
             "repeats_per_path": args.repeats,

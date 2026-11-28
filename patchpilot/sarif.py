@@ -48,7 +48,7 @@ def export_sarif(findings: list[dict]) -> dict:
                 "tool": {
                     "driver": {
                         "name": "PatchPilot MCP",
-                        "version": "0.4.0",
+                        "version": "0.4.1",
                         "informationUri": "https://github.com/ahmedsaeed1-eng/patchpilot-mcp",
                         "rules": [rules[k] for k in sorted(rules)],
                     }

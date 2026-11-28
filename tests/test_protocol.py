@@ -79,7 +79,7 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(sarif.isError)
                 self.assertEqual(sarif.structuredContent["version"], "2.1.0")
                 schema = json.loads(
-                    (ROOT / "schemas/tool-results-v0.4.json").read_text()
+                    (ROOT / "schemas/tool-results-v0.4.1.json").read_text()
                 )
                 Draft202012Validator.check_schema(schema)
 
@@ -120,6 +120,28 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                 await checked("review_javascript", {"source": "let x=1"})
                 await checked("review_snapshot", {"entries": [entry]})
                 await checked("export_sarif", {"findings": changed["findings"]})
+                for name, args in [
+                    ("review_diff", {"diff": ""}),
+                    ("review_python", {"source": ""}),
+                    ("review_json", {"source": ""}),
+                    ("review_javascript", {"source": ""}),
+                    ("review_source", {"source": "", "complete": False}),
+                    ("review_source", {"source": ""}),
+                ]:
+                    empty = await checked(name, args)
+                    self.assertIsNone(empty["syntax_ok"])
+                    self.assertEqual(empty["findings"][0]["code"], "NO_INPUT")
+                cap = await checked(
+                    "review_source",
+                    {
+                        "source": "".join(
+                            f"def f{i}(x=[]): pass\n" for i in range(105)
+                        ),
+                        "path": "cap.py",
+                    },
+                )
+                self.assertEqual(cap["omitted_findings"], 5)
+                self.assertEqual(cap["coverage"], "checked_incomplete_findings")
                 prompts = await client.list_prompts()
                 self.assertEqual([p.name for p in prompts.prompts], ["bounded_review"])
                 selected = await client.get_prompt("bounded_review")

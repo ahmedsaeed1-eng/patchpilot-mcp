@@ -35,7 +35,7 @@ class JSONTests(unittest.TestCase):
             "// comment",
         ):
             with self.subTest(source=source):
-                r = review_json(source)
+                r = review_json(source, complete=True)
                 self.assertFalse(r["syntax_ok"])
                 self.assertEqual(r["findings"][0]["code"], "JSON_SYNTAX")
 

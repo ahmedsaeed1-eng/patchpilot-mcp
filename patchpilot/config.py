@@ -76,10 +76,7 @@ def _threshold(value):
     return value
 
 
-def parse_policy(config_toml=None, threshold=10) -> Policy:
-    threshold = _threshold(threshold)
-    if config_toml is None:
-        return Policy(threshold, {}, ())
+def _load_policy(config_toml):
     if not isinstance(config_toml, str):
         raise InputError("Config must be explicit TOML text")
     bounded(config_toml, name="config")
@@ -93,13 +90,10 @@ def parse_policy(config_toml=None, threshold=10) -> Policy:
         data = tomllib.loads(config_toml)
     except (ValueError, RecursionError) as exc:
         raise InputError("Invalid TOML review config") from exc
-    if set(data) - {"review", "rules", "path_rules"}:
-        raise InputError("Unexpected TOML section")
-    review = data.get("review", {})
-    if not isinstance(review, dict) or set(review) - {"complexity_threshold"}:
-        raise InputError("Invalid review configuration")
-    threshold = _threshold(review.get("complexity_threshold", threshold))
-    rules = _rules(data.get("rules", {}))
+    return data
+
+
+def _parse_paths(data):
     paths = data.get("path_rules", {})
     if not isinstance(paths, dict) or len(paths) > 50:
         raise InputError("At most 50 path scopes")
@@ -116,7 +110,22 @@ def parse_policy(config_toml=None, threshold=10) -> Policy:
         if "complexity_threshold" in scope:
             parsed["complexity_threshold"] = _threshold(scope["complexity_threshold"])
         scoped.append((pattern, parsed))
-    return Policy(threshold, rules, tuple(scoped))
+    return tuple(scoped)
+
+
+def parse_policy(config_toml=None, threshold=10) -> Policy:
+    threshold = _threshold(threshold)
+    if config_toml is None:
+        return Policy(threshold, {}, ())
+    data = _load_policy(config_toml)
+    if set(data) - {"review", "rules", "path_rules"}:
+        raise InputError("Unexpected TOML section")
+    review = data.get("review", {})
+    if not isinstance(review, dict) or set(review) - {"complexity_threshold"}:
+        raise InputError("Invalid review configuration")
+    threshold = _threshold(review.get("complexity_threshold", threshold))
+    rules = _rules(data.get("rules", {}))
+    return Policy(threshold, rules, _parse_paths(data))
 
 
 def python_comments(source, start_line):
@@ -132,11 +141,9 @@ def python_comments(source, start_line):
     return comments
 
 
-def apply_policy(findings, comments, settings):
+def _ignore_directives(comments):
     directives = {}
     diagnostics = []
-    suppressed = []
-    active = []
     for line, values in comments.items():
         for comment in values:
             text = (
@@ -163,26 +170,29 @@ def apply_policy(findings, comments, settings):
                 )
                 continue
             directives[(line, match.group(1))] = match.group(2)
+    return directives, diagnostics
+
+
+def _eligible(finding):
+    return finding["code"] in HEURISTIC_RULES and finding.get("evidence") == "heuristic"
+
+
+def apply_policy(findings, comments, settings):
+    directives, diagnostics = _ignore_directives(comments)
+    suppressed, active = [], []
     matched = set()
     for value in findings:
         f = dict(value)
         code = f["code"]
         configured = settings.get(code)
         key = (f.get("line"), code)
-        if (
-            code in HEURISTIC_RULES
-            and f.get("evidence") == "heuristic"
-            and key in directives
-        ):
+        eligible = _eligible(f)
+        if eligible and key in directives:
             matched.add(key)
             suppressed.append(
                 dict(f, suppression=dict(kind="inline", reason=directives[key]))
             )
-        elif (
-            configured == "off"
-            and code in HEURISTIC_RULES
-            and f.get("evidence") == "heuristic"
-        ):
+        elif configured == "off" and eligible:
             suppressed.append(
                 dict(
                     f,

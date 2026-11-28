@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.1
+
+- Split `analysis.py` into compatible public facade, shared primitives, diff parser and Python review implementation.
+- Decompose changed-file and compact report validation/classification into focused helpers; fix false unused-local hints caused by Python 3.12 inlined comprehensions.
+- Reject invalid UTF-8 bytes explicitly, and distinguish no input from intentionally supplied empty complete files.
+- Count exact source finding omissions, propagate incomplete coverage to changed/snapshot/compact and preserve prior observations rather than stamping a truncated review complete.
+- Add versioned additive result schemas, independent self-review quality ratchet and regression coverage; streamline README quick start.
+
 ## 0.4.0
 
 - Verify supplied post-change text and optional baseline against diff/path/hunk coordinates, including complete added files; separate changed, preexisting, unknown and immutable full-file parse findings.

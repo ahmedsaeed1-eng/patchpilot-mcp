@@ -32,7 +32,10 @@ class PropertyTests(unittest.TestCase):
             result = review_diff(text)
         except InputError:
             return
-        self.assertGreater(result["totals"]["files"], 0)
+        if text == "":
+            self.assertEqual(result["coverage"], "unknown_empty_input")
+        else:
+            self.assertGreater(result["totals"]["files"], 0)
 
     @given(
         st.recursive(

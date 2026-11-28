@@ -42,7 +42,6 @@ class DiffTests(unittest.TestCase):
 
     def test_bad_diffs(self):
         for text in (
-            "",
             "Binary files a and b differ",
             "--- a/x\n+++ b/x\n@@ -1 +1 @@\n-old\n",
             "--- a/x\n+++ b/x\n@@ -1 +1 @@\n+new\n+extra\n",

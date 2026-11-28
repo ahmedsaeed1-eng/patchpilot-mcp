@@ -18,6 +18,69 @@ def git_blob_sha(data: bytes) -> str:
     ).hexdigest()
 
 
+def _evaluate_case(case, samples_dir, runner, totals):
+    folder = samples_dir / case["id"]
+    license_data = (folder / "LICENSE.txt").read_bytes()
+    assert (
+        git_blob_sha(license_data) == case["license_blob_sha"]
+    ), "License blob mismatched"
+    records = []
+    for revision in ("before", "after"):
+        content = (folder / f"{revision}.py").read_bytes()
+        assert (
+            git_blob_sha(content) == case[f"{revision}_blob_sha"]
+        ), f"{case['id']} {revision} source hash mismatched"
+        report, _, _ = runner.run(
+            ["python", "--path", case["path"], "--complete-module"], content
+        )
+        expected = Counter((x["code"], x["line"]) for x in case["labels"][revision])
+        found = Counter((x["code"], x.get("line")) for x in report["findings"])
+        matched = sum((expected & found).values())
+        missing = expected - found
+        unexpected = found - expected
+        totals.update(
+            {
+                "snapshots": 1,
+                "expected": sum(expected.values()),
+                "matched": matched,
+                "missing": sum(missing.values()),
+                "unexpected": sum(unexpected.values()),
+                "exact": int(expected == found),
+            }
+        )
+        records.append(
+            {
+                "revision": revision,
+                "commit": (case["parent"] if revision == "before" else case["commit"]),
+                "source_blob_sha": git_blob_sha(content),
+                "source_utf8_bytes": len(content),
+                "expected": case["labels"][revision],
+                "observed": [
+                    {
+                        k: f.get(k)
+                        for k in (
+                            "code",
+                            "line",
+                            "column",
+                            "severity",
+                            "evidence",
+                            "message",
+                        )
+                    }
+                    for f in report["findings"]
+                ],
+                "missing": [
+                    {"code": code, "line": line} for code, line in missing.elements()
+                ],
+                "unexpected": [
+                    {"code": code, "line": line} for code, line in unexpected.elements()
+                ],
+                "syntax_ok": report["syntax_ok"],
+            }
+        )
+    return records
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project-dir", type=Path, required=True)
@@ -36,69 +99,7 @@ def main():
     output = []
     totals = Counter()
     for case in cases:
-        folder = args.samples_dir / case["id"]
-        license_data = (folder / "LICENSE.txt").read_bytes()
-        assert (
-            git_blob_sha(license_data) == case["license_blob_sha"]
-        ), "License blob mismatched"
-        records = []
-        for revision in ("before", "after"):
-            content = (folder / f"{revision}.py").read_bytes()
-            assert (
-                git_blob_sha(content) == case[f"{revision}_blob_sha"]
-            ), f"{case['id']} {revision} source hash mismatched"
-            report, _, _ = runner.run(
-                ["python", "--path", case["path"], "--complete-module"], content
-            )
-            expected = Counter((x["code"], x["line"]) for x in case["labels"][revision])
-            found = Counter((x["code"], x.get("line")) for x in report["findings"])
-            matched = sum((expected & found).values())
-            missing = expected - found
-            unexpected = found - expected
-            totals.update(
-                {
-                    "snapshots": 1,
-                    "expected": sum(expected.values()),
-                    "matched": matched,
-                    "missing": sum(missing.values()),
-                    "unexpected": sum(unexpected.values()),
-                    "exact": int(expected == found),
-                }
-            )
-            records.append(
-                {
-                    "revision": revision,
-                    "commit": (
-                        case["parent"] if revision == "before" else case["commit"]
-                    ),
-                    "source_blob_sha": git_blob_sha(content),
-                    "source_utf8_bytes": len(content),
-                    "expected": case["labels"][revision],
-                    "observed": [
-                        {
-                            k: f.get(k)
-                            for k in (
-                                "code",
-                                "line",
-                                "column",
-                                "severity",
-                                "evidence",
-                                "message",
-                            )
-                        }
-                        for f in report["findings"]
-                    ],
-                    "missing": [
-                        {"code": code, "line": line}
-                        for code, line in missing.elements()
-                    ],
-                    "unexpected": [
-                        {"code": code, "line": line}
-                        for code, line in unexpected.elements()
-                    ],
-                    "syntax_ok": report["syntax_ok"],
-                }
-            )
+        records = _evaluate_case(case, args.samples_dir, runner, totals)
         output.append(
             {
                 "id": case["id"],

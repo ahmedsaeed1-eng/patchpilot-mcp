@@ -6,7 +6,7 @@
 
 **A focused review loop, not a fresh repository scan.**
 
-[![Version](https://img.shields.io/badge/source-v0.4.0-315d85?style=flat-square)](CHANGELOG.md) [![Local tests](https://img.shields.io/badge/local%20tests-80%20passed-238636?style=flat-square)](tests/) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
+[![Version](https://img.shields.io/badge/source-v0.4.1-315d85?style=flat-square)](CHANGELOG.md) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
@@ -14,24 +14,9 @@ PatchPilot helps coding agents and developers inspect *explicitly supplied chang
 
 > **Review contract:** your agent supplies the diff and the affected source, PatchPilot returns observations and next actions. The agent decides what to fix and runs the relevant project tests.
 
-## Review a change in four steps
+## Quick start (3 steps)
 
-1. **Capture.** Supply a unified diff of only the current edit.
-2. **Locate.** Read the reported added-line locations and budget. Include removed behavior in your review.
-3. **Inspect.** Supply affected Python modules or complete syntactic snippets for correctness/maintainability checks; set the starting source line so findings map to the original file.
-4. **Close the loop.** Address findings in context, rerun the focused review after each edit, and run relevant project tests.
-
-Use the same module or changed scope, not a new full-repository read, when the next patch is small. PatchPilot cannot observe your editor automatically and does not know what was changed unless the caller provides it.
-
-**Prior version demo (v0.3, actual CLI output):**
-
-![PatchPilot v0.3 CLI demo](assets/demo.gif)
-
-Demo request fixtures: [before](examples/before.json) and [after](examples/after.json).
-
-### Quick start: MCP
-
-Requires Python 3.10+; the installed package includes the official MCP Python SDK and Tree-sitter grammar dependencies.
+**1. Install** the source in your Python 3.10+ environment:
 
 ```sh
 git clone https://github.com/ahmedsaeed1-eng/patchpilot-mcp.git
@@ -39,12 +24,39 @@ cd patchpilot-mcp
 python -m pip install .
 ```
 
-Register the installed entry point with Codex:
+**2. Connect** your coding assistant (Codex example):
 
 ```sh
 codex mcp add patchpilot -- patchpilot-mcp
 codex mcp list
 ```
+
+**3. Review** your current edit in the host: select `review_changed`, provide the unified diff and complete affected source, then address observations and run focused project tests. For a manual local trial:
+
+```sh
+python -m patchpilot changed < examples/changed.json
+```
+
+### Four core MCP tools
+
+| Tool | Purpose |
+|:--|:--|
+| `review_diff` | Map changed lines, budget and test targets. |
+| `review_changed` | Verify post-edit source against the diff; separate changed and outside-line observations. |
+| `review_source` | Review explicit source, choosing language and optional policy. |
+| `review_snapshot` | Reuse caller-retained manifest and review only changed inputs. |
+
+Other tools are optional advanced interfaces: `review_python`, `review_json`, `review_javascript` (specialized compatibility tools), `compare_call_signature`, `compact_report`, `suggest_formatting_patch`, `export_sarif`, and `import_external_sarif`. Full arguments below.
+
+![PatchPilot v0.4.1 CLI review demonstration](assets/demo.gif)
+
+The demo shows actual v0.4.1 output; try [changed source](examples/demo-changed.json) and [compact report](examples/demo-compact.json). The benchmark slide is labeled v0.4.0 historical evidence.
+
+Use the same changed scope after each edit; PatchPilot cannot observe your editor or execute project tests. The host supplies inputs explicitly.
+
+### Additional MCP host configuration
+
+The package includes the official MCP Python SDK and static grammar dependencies.
 
 If the entry point is not available on your PATH, configure the absolute path to the Python executable in your environment and use the module invocation.
 
@@ -92,12 +104,19 @@ For a caller-controlled Git workflow, supply the particular staged diff:
 git diff --cached --no-color --no-ext-diff --no-textconv | python -m patchpilot diff
 ```
 
-The tool never invokes Git; that command is a separate explicit action by the caller. CLI output is JSON on stdout. Exit code 0 means there is no detected error-level finding (warnings may still exist), 1 means an error-level finding (or signature mismatch), 2 means malformed/rejected input, and 3 means source/changed review coverage is incomplete without a detected error. Compact, external import, and formatting print projections without an error-level gate.
+If no staged changes exist, the CLI reports `NO_INPUT`, `syntax_ok: null`, and exit 3 (no review performed). The optional manual pre-commit wrapper checks for an empty staged diff first and treats that intentional no-op as success. The tool never invokes Git; that command is a separate explicit action by the caller. CLI output is JSON on stdout. Exit code 0 means there is no detected error-level finding (warnings may still exist), 1 means an error-level finding (or signature mismatch), 2 means malformed/rejected input, and 3 means missing input or incomplete review coverage without a detected error, including finding caps. Compact, external import, and formatting print projections without an error-level gate.
+
+### Empty input and encoding
+
+Direct CLI input is decoded as strict UTF-8. Invalid bytes return a clear encoding error and status 2; they are never replaced. Direct empty stdin and empty diff/Python-fragment/JSON/JS/source requests without explicit complete-file intent return `NO_INPUT` with `syntax_ok: null` and unknown coverage. An intentional empty complete file can be identified with `review_source` (`complete: true`), an explicit snapshot/changed-file entry, or Python CLI `--complete-module`. An empty full Python/JS file may be valid; a full empty JSON document is invalid. Nonempty whitespace-only source is still actual supplied text, not missing input.
+
+All direct source parsers count omitted findings; `review_source` reports `checked_incomplete_findings` when output truncation occurs. Snapshot and changed reports carry `omitted_source_findings` as a separately identified unclassified subset of aggregate omissions; no complete replacement stamp is issued for a truncated source. Smaller explicit scopes are needed to recover every observation.
 
 ## What the review reports
 
 | Finding | Severity | Evidence |
 |:--|:--|:--|
+| NO_INPUT | warning | fact: no source content supplied; no syntax verdict |
 | PYTHON_SYNTAX | error | fact about supplied text in isolation |
 | JS_TS_SYNTAX | error | selected static grammar reports a missing/error node |
 | MUTABLE_DEFAULT | warning | heuristic: literal mutable function default |
@@ -241,7 +260,7 @@ Inline `# patchpilot: ignore=MUTABLE_DEFAULT reason="intentional shared default"
 
 ### Language coverage and interoperable output
 
-Go, Java, C# and Dart have syntax-only Tree-sitter coverage through `review_source`, `review_changed` and `review_snapshot`. JS/TS additionally has conservative duplicate simple lexical declarations and directly unreachable statement hints. No compiler typechecking, cross-file reference analysis or framework-specific validation. Unsupported grammars explicitly return unknown. The manually selected MCP prompt `bounded_review` explains the incremental workflow; it is not applied automatically. [Versioned result schemas](schemas/tool-results-v0.4.json) are generated without connectivity and conformance is tested over actual MCP stdio.
+Go, Java, C# and Dart have syntax-only Tree-sitter coverage through `review_source`, `review_changed` and `review_snapshot`. JS/TS additionally has conservative duplicate simple lexical declarations and directly unreachable statement hints. No compiler typechecking, cross-file reference analysis or framework-specific validation. Unsupported grammars explicitly return unknown. The manually selected MCP prompt `bounded_review` explains the incremental workflow; it is not applied automatically. [Versioned result schemas](schemas/tool-results-v0.4.1.json) are generated without connectivity and conformance is tested over actual MCP stdio.
 
 ### How it complements other tools
 
@@ -255,9 +274,9 @@ PatchPilot is not a replacement for compilers, project tests, dedicated linters 
 
 See [optional workflows](examples/WORKFLOWS.md) for manual pre-commit, a local container, MCP host configurations and handling a previously reviewed SARIF artifact. These are examples, not evidence of an executed CI, container build, or host installation.
 
-## Measured changed-only performance
+## Measured changed-only performance (v0.4.0)
 
-On a **synthetic 60-file project, two edited files**, the v0.4 benchmark
+On a **synthetic 60-file project, two edited files**, the earlier v0.4.0 benchmark
 compares fresh full source input with a caller-retained incremental
 manifest. Both paths send the same explicit diff, produce equal complete
 manifests and matching open-finding identities; 58 unchanged files are not
@@ -317,14 +336,17 @@ ruff check patchpilot tests tools benchmarks
 black --check patchpilot tests tools benchmarks
 python -m unittest discover -s tests -v
 python tools/generate_schemas.py --check
+python -m tools.self_check
 ```
 
-Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Python syntax/context, branch score, dictionary keys, definition and import hints, JSON grammar and duplicate coordinates, changed-only snapshot behavior, profile changes, digest-only coverage, findings caps and stable IDs, CLI output and the official MCP client over a real stdio session. Static grammar checks and five Hypothesis properties (four × 75 and one × 50 generated examples). Local Linux Python 3.12 verification: 80/80 tests, Ruff and Black passed. Measured branch-inclusive coverage: 82.83% (1,483/1,769 statements and 693/858 branches; 11 combined coverage data files). CLI subprocesses were included; the stdio MCP subprocess did not write a coverage record on termination, although the actual protocol test passed. Docker, pre-commit runner and desktop MCP hosts have not been tested here. The GitHub Actions workflow is configured for Python 3.10 and 3.12 on Linux, Windows and macOS; consult actual workflow results.
+The maintainer-only quality gate reviews this repository’s Python package, tests, tools and benchmark scripts at the normal threshold without an allowlist or a raised threshold. It fails on every finding, unknown coverage, omission or suppression; it is a scoped static check, not a correctness proof.
+
+Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Python syntax/context, branch score, dictionary keys, definition and import hints, JSON grammar and duplicate coordinates, changed-only snapshot behavior, profile changes, digest-only coverage, findings caps and stable IDs, CLI output and the official MCP client over a real stdio session. Static grammar checks and five Hypothesis properties (four × 75 and one × 50 generated examples). See the [release evidence](RELEASE_EVIDENCE.md) for actual test counts, coverage and limitations. Docker, pre-commit runner and desktop MCP hosts have not been tested here. The GitHub Actions workflow is configured for Python 3.10 and 3.12 on Linux, Windows and macOS; consult actual workflow results.
 
 ## Distribution status and migration
 
-Version 0.4.0 preserves the six earlier MCP tools, adds six new tools and one manually selected prompt, and keeps the old manifest fields. Review profiles now include 0.4.0 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.4.1 preserves all twelve tools and older public Python imports while splitting analysis implementation. Version 0.4.0 introduced six additional tools and one manually selected prompt; 0.4.1 retains these and the manifest fields. Review profiles now include 0.4.1 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
 
-The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; this 0.4.0 release has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
+The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; this 0.4.1 release has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).

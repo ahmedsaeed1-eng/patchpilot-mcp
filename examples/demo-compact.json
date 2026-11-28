@@ -1,0 +1,66 @@
+{
+  "report": {
+    "files": [
+      {
+        "path": "inventory.py",
+        "change_kind": "modified",
+        "added_lines": [
+          3
+        ],
+        "coverage": "checked_complete",
+        "syntax_ok": true,
+        "context_validated": true,
+        "baseline_coverage": "checked_complete",
+        "changed_findings": 1,
+        "outside_changed_findings": 1,
+        "original_finding_count": 2,
+        "omitted_source_findings": 0
+      }
+    ],
+    "coverage_complete": true,
+    "coverage_statuses": [
+      "checked_complete"
+    ],
+    "findings": [
+      {
+        "code": "MUTABLE_DEFAULT",
+        "severity": "warning",
+        "evidence": "heuristic",
+        "path": "inventory.py",
+        "line": 3,
+        "message": "Mutable default value may be shared between calls.",
+        "recommendation": "If sharing is not intentional, use a sentinel default and create a fresh value in the function.",
+        "column": 18,
+        "id": "pp-67e9f0751c6b9ee943ada8ed",
+        "change_scope": "changed_line"
+      }
+    ],
+    "omitted_findings": 0,
+    "omitted_source_findings": 0,
+    "outside_changed_findings": [
+      {
+        "code": "POSSIBLY_UNUSED_IMPORT",
+        "severity": "info",
+        "evidence": "heuristic",
+        "path": "inventory.py",
+        "line": 1,
+        "message": "Imported name 'math' has no explicit read in the supplied module.",
+        "recommendation": "Check re-exports, runtime registration and side effects before removing.",
+        "id": "pp-c170856cd21fe97b004b15ea",
+        "change_scope": "preexisting_verified"
+      }
+    ],
+    "omitted_outside_findings": 0,
+    "suppressed_findings": [],
+    "omitted_suppressed_findings": 0,
+    "policy_diagnostics": [],
+    "omitted_policy_diagnostics": 0,
+    "limitations": [
+      "Only supplied source and diff hunks are checked; no repository or runtime verification.",
+      "File-level parse errors are always reported, even outside added lines.",
+      "Without a matching baseline, outside-line findings are not proven preexisting.",
+      "Incomplete/mismatched source or a reached finding cap makes coverage incomplete, never a clean pass."
+    ]
+  },
+  "max_findings": 1
+}

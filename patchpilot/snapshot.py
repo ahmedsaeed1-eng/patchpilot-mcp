@@ -45,16 +45,7 @@ def _integer(value: Any, name: str, low: int, high: int) -> int:
     return value
 
 
-def _normalize(
-    entry: dict[str, Any], *, previous: bool = False
-) -> tuple[dict, str | None]:
-    allowed = (
-        {"path", "reviewed", "review_profile", *OPTIONAL_FIELDS}
-        if previous
-        else {"path", "source", *OPTIONAL_FIELDS}
-    )
-    if not isinstance(entry, dict) or set(entry) - allowed:
-        raise InputError("Unexpected manifest entry field")
+def _entry_identity(entry):
     path = entry.get("path")
     if (
         not isinstance(path, str)
@@ -83,6 +74,10 @@ def _normalize(
     start = _integer(entry.get("start_line", 1), "start_line", 1, 10**8)
     if complete and start != 1:
         raise InputError("A complete file must start at line 1")
+    return path, language, complete, start
+
+
+def _entry_content(entry):
     digest = entry.get("digest")
     if digest is not None and (
         not isinstance(digest, str) or not DIGEST.fullmatch(digest)
@@ -99,20 +94,35 @@ def _normalize(
         digest = actual
     if digest is None:
         raise InputError("Each entry requires source text or SHA-256 digest")
+    return digest, source
+
+
+def _previous_stamp(entry, meta):
+    reviewed = entry.get("reviewed", False)
+    profile = entry.get("review_profile", "")
+    if type(reviewed) is not bool or not isinstance(profile, str) or len(profile) > 64:
+        raise InputError("Invalid previous review metadata")
+    meta.update(reviewed=reviewed, review_profile=profile)
+
+
+def _normalize(
+    entry: dict[str, Any], *, previous: bool = False
+) -> tuple[dict, str | None]:
+    allowed = (
+        {"path", "reviewed", "review_profile", *OPTIONAL_FIELDS}
+        if previous
+        else {"path", "source", *OPTIONAL_FIELDS}
+    )
+    if not isinstance(entry, dict) or set(entry) - allowed:
+        raise InputError("Unexpected manifest entry field")
+    path, language, complete, start = _entry_identity(entry)
+    digest, source = _entry_content(entry)
     meta = dict(
         path=path, digest=digest, language=language, complete=complete, start_line=start
     )
     if previous:
-        reviewed = entry.get("reviewed", False)
-        profile = entry.get("review_profile", "")
-        if (
-            type(reviewed) is not bool
-            or not isinstance(profile, str)
-            or len(profile) > 64
-        ):
-            raise InputError("Invalid previous review metadata")
-        meta.update(reviewed=reviewed, review_profile=profile)
-    return (meta, source)
+        _previous_stamp(entry, meta)
+    return meta, source
 
 
 def attach_ids(findings: list[dict]) -> list[dict]:
@@ -148,15 +158,13 @@ def _tests(entry: dict, status: str) -> list[str]:
     ]
 
 
-def review_snapshot(
-    entries: list[dict[str, Any]],
-    previous_manifest: list[dict[str, Any]] | None = None,
-    complete_snapshot: bool = False,
-    complexity_threshold: int = 10,
-    recheck_unchanged: bool = False,
-    previous_findings: list[dict] | None = None,
-    config_toml: str | None = None,
-) -> dict:
+def _validate_snapshot(
+    entries,
+    previous_manifest,
+    complexity_threshold,
+    recheck_unchanged,
+    complete_snapshot,
+):
     if (
         not isinstance(entries, list)
         or not isinstance(previous_manifest, list)
@@ -170,10 +178,9 @@ def review_snapshot(
         raise InputError("recheck_unchanged must be a boolean")
     if type(complete_snapshot) is not bool:
         raise InputError("complete_snapshot must be a boolean")
-    from .config import parse_policy
-    from .changed import review_source
 
-    parse_policy(config_toml, complexity_threshold)
+
+def _prior_findings(previous_findings):
     prior_open = []
     if previous_findings is not None:
         if (
@@ -183,6 +190,10 @@ def review_snapshot(
             raise InputError(f"previous_findings limited to {MAX_FINDINGS} entries")
         for raw in previous_findings:
             prior_open.append(normalize_finding(raw))
+    return prior_open
+
+
+def _prior_manifest(previous_manifest):
     prior = {}
 
     for raw in previous_manifest or []:
@@ -190,6 +201,10 @@ def review_snapshot(
         if meta["path"] in prior:
             raise InputError("Repeated path in previous_manifest")
         prior[meta["path"]] = meta
+    return prior
+
+
+def _batch_entries(entries):
     normalized = {}
     total_bytes = 0
     for raw in entries:
@@ -202,85 +217,64 @@ def review_snapshot(
                 raise InputError(f"Batch source exceeds {MAX_BATCH_BYTES} bytes")
         normalized[meta["path"]] = (meta, source)
 
-    report = []
-    manifest = []
-    findings = []
-    suppressed = []
-    policy_diagnostics = []
-    counts = {
-        "added": 0,
-        "changed": 0,
-        "unchanged": 0,
-        "removed": 0,
-        "omitted_unknown": 0,
-    }
-    checked = 0
-    profile = (
-        f"0.4.0/t={complexity_threshold}/policy={hash_source(config_toml or '')[:24]}"
+    return normalized
+
+
+def _entry_status(path, meta, prior):
+    if path not in prior:
+        return "added"
+    if all(prior[path].get(k) == v for k, v in meta.items()):
+        return "unchanged"
+    return "changed"
+
+
+def _review_needed(status, previous_review, profile, recheck_unchanged):
+    reviewed = (
+        status == "unchanged"
+        and previous_review.get("reviewed") is True
+        and previous_review.get("review_profile") == profile
     )
-    for path, (meta, source) in sorted(normalized.items()):
-        if path not in prior:
-            status = "added"
-        elif all(prior[path].get(k) == v for k, v in meta.items()):
-            status = "unchanged"
-        else:
-            status = "changed"
-        counts[status] += 1
-        previous_review = prior.get(path, {})
-        reviewed = (
-            status == "unchanged"
-            and previous_review.get("reviewed") is True
-            and previous_review.get("review_profile") == profile
+    return reviewed, status != "unchanged" or recheck_unchanged or not reviewed
+
+
+def _run_entry_review(meta, source, need_review, config_toml, complexity_threshold):
+    from .changed import review_source
+
+    if not need_review:
+        return "not_rechecked", None
+    if source is None:
+        return "unknown_digest_only", None
+    try:
+        result = review_source(
+            source,
+            meta["path"],
+            meta["language"],
+            config_toml,
+            meta["start_line"],
+            meta["complete"],
+            complexity_threshold,
         )
-        need_review = status != "unchanged" or recheck_unchanged or not reviewed
-        outcome = "not_rechecked"
-        result = None
-        if need_review:
-            if source is None:
-                outcome = "unknown_digest_only"
-            else:
-                try:
-                    source_result = review_source(
-                        source,
-                        path,
-                        meta["language"],
-                        config_toml,
-                        meta["start_line"],
-                        meta["complete"],
-                        complexity_threshold,
-                    )
-                    outcome = source_result["coverage"]
-                    if source_result["syntax_ok"] is not None:
-                        result = source_result
-                except InputError:
-                    outcome = "unknown_input_limit"
-        if result is not None:
-            checked += 1
-            reviewed = True
-            findings.extend(result["findings"])
-            suppressed.extend(result.get("suppressed_findings", []))
-            policy_diagnostics.extend(
-                dict(x, path=path) for x in result.get("policy_diagnostics", [])
-            )
-        elif need_review:
-            reviewed = False
-        manifest.append(
-            dict(meta, reviewed=reviewed, review_profile=profile if reviewed else "")
-        )
-        item = dict(
-            meta,
-            status=status,
-            coverage=outcome,
-            syntax_ok=result.get("syntax_ok") if result else None,
-            finding_count=len(result["findings"]) if result else None,
-            original_finding_count=(
-                result.get("original_finding_count") if result else None
-            ),
-            test_plan=_tests(
-                meta, "changed" if status == "unchanged" and need_review else status
-            ),
-        )
-        report.append(item)
+        return result["coverage"], result
+    except InputError:
+        return "unknown_input_limit", None
+
+
+def _report_entry(meta, status, outcome, result, need_review):
+    return dict(
+        meta,
+        status=status,
+        coverage=outcome,
+        syntax_ok=result.get("syntax_ok") if result else None,
+        finding_count=len(result["findings"]) if result else None,
+        original_finding_count=result.get("original_finding_count") if result else None,
+        omitted_source_findings=result.get("omitted_findings", 0) if result else 0,
+        test_plan=_tests(
+            meta, "changed" if status == "unchanged" and need_review else status
+        ),
+    )
+
+
+def _add_omitted(prior, normalized, complete_snapshot, counts, manifest, report):
     for path, meta in sorted(prior.items()):
         if path in normalized:
             continue
@@ -298,47 +292,165 @@ def review_snapshot(
                 test_plan=_tests(meta, status),
             )
         )
-    if len(manifest) > MAX_FILES:
-        raise InputError("Merged manifest exceeds supported file count")
-    all_findings = attach_ids(findings)
+
+
+def _retained_state(row):
+    if row is None:
+        return "carried_unknown"
+    if row["status"] == "removed":
+        return None
+    if (
+        row["coverage"] == "checked_complete"
+        and (row.get("original_finding_count") or 0) < MAX_FINDINGS
+        and row["syntax_ok"] is True
+    ):
+        return None
+    if row["coverage"] == "not_rechecked":
+        return "carried_unchanged"
+    return "carried_unknown"
+
+
+def _ordered_findings(findings):
     order = {"error": 0, "warning": 1, "info": 2}
-    all_findings.sort(
+    return sorted(
+        attach_ids(findings),
         key=lambda f: (
             order.get(f["severity"], 3),
             f["path"],
             f["line"] or 0,
             f.get("column", 0),
             f["id"],
-        )
+        ),
     )
+
+
+def _open_findings(prior_open, report, all_findings):
     by_path = {row["path"]: row for row in report}
     still_open = []
     for previous in prior_open:
-        row = by_path.get(previous["path"])
-        if row is None:
-            state = "carried_unknown"
-        elif row["status"] == "removed":
-            continue
-        elif (
-            row["coverage"] == "checked_complete"
-            and (row.get("original_finding_count") or 0) < MAX_FINDINGS
-            and row["syntax_ok"] is True
-        ):
-            # Full successful review replaces earlier findings for this file.
-            continue
-        elif row["coverage"] == "not_rechecked":
-            state = "carried_unchanged"
-        else:
-            state = "carried_unknown"
-        still_open.append(dict(previous, state=state))
+        state = _retained_state(by_path.get(previous["path"]))
+        if state is not None:
+            still_open.append(dict(previous, state=state))
     # New observations take precedence over retained caller observations with same stable identity.
     open_by_id = {f["id"]: f for f in attach_ids(still_open)}
     for f in all_findings:
         open_by_id[f["id"]] = dict(f, state="current")
-    open_findings = sorted(
+    order = {"error": 0, "warning": 1, "info": 2}
+    return sorted(
         open_by_id.values(),
         key=lambda f: (order.get(f["severity"], 3), f["path"], f["line"] or 0, f["id"]),
     )
+
+
+def _current_entries(
+    normalized, prior, profile, recheck_unchanged, config_toml, complexity_threshold
+):
+    report = []
+    manifest = []
+    findings = []
+    suppressed = []
+    policy_diagnostics = []
+    counts = {
+        "added": 0,
+        "changed": 0,
+        "unchanged": 0,
+        "removed": 0,
+        "omitted_unknown": 0,
+    }
+    checked = 0
+    source_omissions = 0
+    for path, (meta, source) in sorted(normalized.items()):
+        status = _entry_status(path, meta, prior)
+        counts[status] += 1
+        reviewed, need_review = _review_needed(
+            status,
+            prior.get(path, {}),
+            profile,
+            recheck_unchanged,
+        )
+        outcome, result = _run_entry_review(
+            meta,
+            source,
+            need_review,
+            config_toml,
+            complexity_threshold,
+        )
+        if result is not None:
+            checked += int(result["syntax_ok"] is not None)
+            reviewed = result["syntax_ok"] is not None and not result.get(
+                "omitted_findings", 0
+            )
+            source_omissions += result.get("omitted_findings", 0)
+            findings.extend(result["findings"])
+            suppressed.extend(result.get("suppressed_findings", []))
+            policy_diagnostics.extend(
+                dict(x, path=path) for x in result.get("policy_diagnostics", [])
+            )
+        elif need_review:
+            reviewed = False
+        manifest.append(
+            dict(meta, reviewed=reviewed, review_profile=profile if reviewed else "")
+        )
+        report.append(_report_entry(meta, status, outcome, result, need_review))
+    return (
+        report,
+        manifest,
+        findings,
+        suppressed,
+        policy_diagnostics,
+        counts,
+        checked,
+        source_omissions,
+    )
+
+
+def review_snapshot(
+    entries: list[dict[str, Any]],
+    previous_manifest: list[dict[str, Any]] | None = None,
+    complete_snapshot: bool = False,
+    complexity_threshold: int = 10,
+    recheck_unchanged: bool = False,
+    previous_findings: list[dict] | None = None,
+    config_toml: str | None = None,
+) -> dict:
+    _validate_snapshot(
+        entries,
+        previous_manifest,
+        complexity_threshold,
+        recheck_unchanged,
+        complete_snapshot,
+    )
+    from .config import parse_policy
+
+    parse_policy(config_toml, complexity_threshold)
+    prior_open = _prior_findings(previous_findings)
+    prior = _prior_manifest(previous_manifest)
+    normalized = _batch_entries(entries)
+    profile = (
+        f"0.4.1/t={complexity_threshold}/policy={hash_source(config_toml or '')[:24]}"
+    )
+    (
+        report,
+        manifest,
+        findings,
+        suppressed,
+        policy_diagnostics,
+        counts,
+        checked,
+        source_omissions,
+    ) = _current_entries(
+        normalized,
+        prior,
+        profile,
+        recheck_unchanged,
+        config_toml,
+        complexity_threshold,
+    )
+    _add_omitted(prior, normalized, complete_snapshot, counts, manifest, report)
+    if len(manifest) > MAX_FILES:
+        raise InputError("Merged manifest exceeds supported file count")
+    all_findings = _ordered_findings(findings)
+    open_findings = _open_findings(prior_open, report, all_findings)
     return dict(
         manifest=sorted(manifest, key=lambda x: x["path"]),
         complete_snapshot=complete_snapshot,
@@ -346,13 +458,15 @@ def review_snapshot(
         checked_files=checked,
         files=sorted(report, key=lambda x: x["path"]),
         findings=all_findings[:MAX_FINDINGS],
-        omitted_findings=max(0, len(all_findings) - MAX_FINDINGS),
+        omitted_findings=max(0, len(all_findings) - MAX_FINDINGS) + source_omissions,
+        omitted_source_findings=source_omissions,
         suppressed_findings=suppressed[:MAX_FINDINGS],
         omitted_suppressed_findings=max(0, len(suppressed) - MAX_FINDINGS),
         policy_diagnostics=policy_diagnostics[:MAX_FINDINGS],
         omitted_policy_diagnostics=max(0, len(policy_diagnostics) - MAX_FINDINGS),
         open_findings=open_findings[:MAX_FINDINGS],
-        omitted_open_findings=max(0, len(open_findings) - MAX_FINDINGS),
+        omitted_open_findings=max(0, len(open_findings) - MAX_FINDINGS)
+        + source_omissions,
         limitations=[
             "Review stamps are caller-supplied, not independently verified. Digest equality is not proof of correctness.",
             "Omitted paths are unknown unless complete_snapshot=true. Prior open findings are retained only when explicitly supplied.",
@@ -365,7 +479,7 @@ def review_snapshot(
     )
 
 
-def normalize_finding(raw: dict) -> dict:
+def _validate_finding(raw):
     if not isinstance(raw, dict) or set(raw) - {
         "code",
         "severity",
@@ -387,6 +501,7 @@ def normalize_finding(raw: dict) -> dict:
         "TRAILING_WHITESPACE",
         "CHANGE_BUDGET",
         "NO_TEST_PATH",
+        "NO_INPUT",
         "PYTHON_SYNTAX",
         "DUPLICATE_DEFINITION",
         "UNREACHABLE_STATEMENT",
@@ -406,6 +521,9 @@ def normalize_finding(raw: dict) -> dict:
     }
     if not isinstance(raw.get("code"), str) or raw["code"] not in allowed_codes:
         raise InputError("Unsupported ordinary review finding code")
+
+
+def _finding_text(raw):
     result = {}
     for field, limit in (
         ("code", 80),
@@ -427,6 +545,10 @@ def normalize_finding(raw: dict) -> dict:
         except UnicodeError as exc:
             raise InputError(f"Invalid UTF-8 finding {field}") from exc
         result[field] = value
+    return result
+
+
+def _finding_classes(raw):
     if (
         not isinstance(raw.get("severity"), str)
         or raw["severity"] not in {"error", "warning", "info"}
@@ -434,7 +556,13 @@ def normalize_finding(raw: dict) -> dict:
         or raw["evidence"] not in {"fact", "heuristic"}
     ):
         raise InputError("Invalid finding severity/evidence")
-    result.update(severity=raw["severity"], evidence=raw["evidence"])
+    return {"severity": raw["severity"], "evidence": raw["evidence"]}
+
+
+def normalize_finding(raw: dict) -> dict:
+    _validate_finding(raw)
+    result = _finding_text(raw)
+    result.update(_finding_classes(raw))
     result["line"] = (
         None if raw.get("line") is None else _integer(raw["line"], "line", 1, 10**9)
     )
