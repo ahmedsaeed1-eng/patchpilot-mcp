@@ -1,0 +1,16 @@
+[
+  {"id":"mutable_list","category":"mutable_default","issue":true,"line":1,"source":"def append_value(value, values=[]):\n    values.append(value)\n    return values\n"},
+  {"id":"mutable_dict","category":"mutable_default","issue":true,"line":1,"source":"def record(value, options={}):\n    options['value'] = value\n    return options\n"},
+  {"id":"mutable_factory_scope","category":"mutable_default","issue":true,"line":1,"source":"def append_value(value, values=list()):\n    values.append(value)\n    return values\n"},
+  {"id":"bare_except_pass","category":"bare_except","issue":true,"line":3,"source":"try:\n    int('example')\nexcept:\n    pass\n"},
+  {"id":"bare_except_return","category":"bare_except","issue":true,"line":4,"source":"def parse_value(value):\n    try:\n        return int(value)\n    except:\n        return None\n"},
+  {"id":"duplicate_string","category":"duplicate_literal_key","issue":true,"line":3,"source":"options = {\n    'width': 12,\n    'width': 24,\n}\n"},
+  {"id":"duplicate_number","category":"duplicate_literal_key","issue":true,"line":3,"source":"labels = {\n    1: 'first',\n    1: 'second',\n}\n"},
+  {"id":"unused_import","category":"unused_import","issue":true,"line":1,"source":"import math\n\nVALUE = 12\n"},
+  {"id":"unused_from","category":"unused_import","issue":true,"line":1,"source":"from pathlib import Path\n\nVALUE = 12\n"},
+  {"id":"safe_default","category":"mutable_default","issue":false,"line":null,"source":"def append_value(value, values=None):\n    if values is None:\n        values = []\n    values.append(value)\n    return values\n"},
+  {"id":"typed_except","category":"bare_except","issue":false,"line":null,"source":"try:\n    int('example')\nexcept ValueError:\n    pass\n"},
+  {"id":"unique_keys","category":"duplicate_literal_key","issue":false,"line":null,"source":"options = {\n    'width': 12,\n    'height': 24,\n}\n"},
+  {"id":"used_import","category":"unused_import","issue":false,"line":null,"source":"import math\n\nVALUE = math.ceil(1.2)\n"},
+  {"id":"exported_import","category":"unused_import","issue":false,"line":null,"source":"from pathlib import Path\n\n__all__ = ['Path']\n"}
+]

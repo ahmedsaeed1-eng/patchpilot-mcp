@@ -1,0 +1,1367 @@
+{
+  "dataset_sha256": "a4762b446c41a95d8cd30a1aa4c7201c14dee46129d2040b210b15fd14b9bd99",
+  "versions": {
+    "PatchPilot": "0.4.2",
+    "Ruff": "ruff 0.17.6",
+    "Semgrep": "1.187.0"
+  },
+  "summary": {
+    "PatchPilot": {
+      "counts": {
+        "detected": 8,
+        "missed": 1,
+        "extra": 0,
+        "clean": 5,
+        "not_covered": 0
+      },
+      "by_case": {
+        "mutable_list": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_dict": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_factory_scope": {
+          "status": "missed",
+          "lines": [],
+          "expected_line_reported": false
+        },
+        "bare_except_pass": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "bare_except_return": {
+          "status": "detected",
+          "lines": [
+            4
+          ],
+          "expected_line_reported": true
+        },
+        "duplicate_string": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "duplicate_number": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "unused_import": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "unused_from": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "safe_default": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "typed_except": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "unique_keys": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "used_import": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "exported_import": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        }
+      }
+    },
+    "Ruff": {
+      "counts": {
+        "detected": 9,
+        "missed": 0,
+        "extra": 0,
+        "clean": 5,
+        "not_covered": 0
+      },
+      "by_case": {
+        "mutable_list": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_dict": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_factory_scope": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "bare_except_pass": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "bare_except_return": {
+          "status": "detected",
+          "lines": [
+            4
+          ],
+          "expected_line_reported": true
+        },
+        "duplicate_string": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "duplicate_number": {
+          "status": "detected",
+          "lines": [
+            3
+          ],
+          "expected_line_reported": true
+        },
+        "unused_import": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "unused_from": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "safe_default": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "typed_except": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "unique_keys": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "used_import": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "exported_import": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        }
+      }
+    },
+    "Semgrep": {
+      "counts": {
+        "detected": 4,
+        "missed": 1,
+        "extra": 0,
+        "clean": 2,
+        "not_covered": 7
+      },
+      "by_case": {
+        "mutable_list": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_dict": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": true
+        },
+        "mutable_factory_scope": {
+          "status": "missed",
+          "lines": [],
+          "expected_line_reported": false
+        },
+        "bare_except_pass": {
+          "status": "detected",
+          "lines": [
+            1
+          ],
+          "expected_line_reported": false
+        },
+        "bare_except_return": {
+          "status": "detected",
+          "lines": [
+            2
+          ],
+          "expected_line_reported": false
+        },
+        "duplicate_string": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "duplicate_number": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "unused_import": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "unused_from": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "safe_default": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "typed_except": {
+          "status": "clean",
+          "lines": [],
+          "expected_line_reported": null
+        },
+        "unique_keys": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "used_import": {
+          "status": "not_covered",
+          "lines": []
+        },
+        "exported_import": {
+          "status": "not_covered",
+          "lines": []
+        }
+      }
+    }
+  },
+  "raw": {
+    "PatchPilot": {
+      "mutable_list": {
+        "path": "mutable_list.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [
+          {
+            "name": "append_value",
+            "line": 1,
+            "end_line": 3,
+            "branch_score": 1
+          }
+        ],
+        "findings": [
+          {
+            "code": "MUTABLE_DEFAULT",
+            "severity": "warning",
+            "evidence": "heuristic",
+            "path": "mutable_list.py",
+            "line": 1,
+            "message": "Mutable default value may be shared between calls.",
+            "recommendation": "If sharing is not intentional, use a sentinel default and create a fresh value in the function.",
+            "column": 32,
+            "id": "pp-3357ae2ace2a50e9a8d7df97"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "mutable_dict": {
+        "path": "mutable_dict.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [
+          {
+            "name": "record",
+            "line": 1,
+            "end_line": 3,
+            "branch_score": 1
+          }
+        ],
+        "findings": [
+          {
+            "code": "MUTABLE_DEFAULT",
+            "severity": "warning",
+            "evidence": "heuristic",
+            "path": "mutable_dict.py",
+            "line": 1,
+            "message": "Mutable default value may be shared between calls.",
+            "recommendation": "If sharing is not intentional, use a sentinel default and create a fresh value in the function.",
+            "column": 27,
+            "id": "pp-42820b254698f055dbedb464"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "mutable_factory_scope": {
+        "path": "mutable_factory_scope.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [
+          {
+            "name": "append_value",
+            "line": 1,
+            "end_line": 3,
+            "branch_score": 1
+          }
+        ],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      },
+      "bare_except_pass": {
+        "path": "bare_except_pass.py",
+        "syntax_ok": true,
+        "lines": 4,
+        "functions": [],
+        "findings": [
+          {
+            "code": "BARE_EXCEPT",
+            "severity": "warning",
+            "evidence": "heuristic",
+            "path": "bare_except_pass.py",
+            "line": 3,
+            "message": "Bare except catches exceptions beyond ordinary Exception subclasses.",
+            "recommendation": "Catch the intended exception types; preserve intentional cleanup behavior.",
+            "column": 1,
+            "id": "pp-efaa887cbd78368b6814aa69"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "bare_except_return": {
+        "path": "bare_except_return.py",
+        "syntax_ok": true,
+        "lines": 5,
+        "functions": [
+          {
+            "name": "parse_value",
+            "line": 1,
+            "end_line": 5,
+            "branch_score": 2
+          }
+        ],
+        "findings": [
+          {
+            "code": "BARE_EXCEPT",
+            "severity": "warning",
+            "evidence": "heuristic",
+            "path": "bare_except_return.py",
+            "line": 4,
+            "message": "Bare except catches exceptions beyond ordinary Exception subclasses.",
+            "recommendation": "Catch the intended exception types; preserve intentional cleanup behavior.",
+            "column": 5,
+            "id": "pp-f888574c7d97b6bda4cab424"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "duplicate_string": {
+        "path": "duplicate_string.py",
+        "syntax_ok": true,
+        "lines": 4,
+        "functions": [],
+        "findings": [
+          {
+            "code": "DUPLICATE_LITERAL_KEY",
+            "severity": "warning",
+            "evidence": "fact",
+            "path": "duplicate_string.py",
+            "line": 3,
+            "message": "Dictionary literal repeats a constant key; a later value overwrites an earlier one.",
+            "recommendation": "Check the duplicated key and preserve the intended value.",
+            "column": 5,
+            "id": "pp-af16c7cb2c42e1d005bf323d"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "duplicate_number": {
+        "path": "duplicate_number.py",
+        "syntax_ok": true,
+        "lines": 4,
+        "functions": [],
+        "findings": [
+          {
+            "code": "DUPLICATE_LITERAL_KEY",
+            "severity": "warning",
+            "evidence": "fact",
+            "path": "duplicate_number.py",
+            "line": 3,
+            "message": "Dictionary literal repeats a constant key; a later value overwrites an earlier one.",
+            "recommendation": "Check the duplicated key and preserve the intended value.",
+            "column": 5,
+            "id": "pp-b8590727df01f6542d2d9f34"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "unused_import": {
+        "path": "unused_import.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [],
+        "findings": [
+          {
+            "code": "POSSIBLY_UNUSED_IMPORT",
+            "severity": "info",
+            "evidence": "heuristic",
+            "path": "unused_import.py",
+            "line": 1,
+            "message": "Imported name 'math' has no explicit read in the supplied module.",
+            "recommendation": "Check re-exports, runtime registration and side effects before removing.",
+            "id": "pp-0530afcbfcefa2b979392274"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "unused_from": {
+        "path": "unused_from.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [],
+        "findings": [
+          {
+            "code": "POSSIBLY_UNUSED_IMPORT",
+            "severity": "info",
+            "evidence": "heuristic",
+            "path": "unused_from.py",
+            "line": 1,
+            "message": "Imported name 'Path' has no explicit read in the supplied module.",
+            "recommendation": "Check re-exports, runtime registration and side effects before removing.",
+            "id": "pp-b1ac10f285ea50eb939d3b25"
+          }
+        ],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 1
+      },
+      "safe_default": {
+        "path": "safe_default.py",
+        "syntax_ok": true,
+        "lines": 5,
+        "functions": [
+          {
+            "name": "append_value",
+            "line": 1,
+            "end_line": 5,
+            "branch_score": 2
+          }
+        ],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      },
+      "typed_except": {
+        "path": "typed_except.py",
+        "syntax_ok": true,
+        "lines": 4,
+        "functions": [],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      },
+      "unique_keys": {
+        "path": "unique_keys.py",
+        "syntax_ok": true,
+        "lines": 4,
+        "functions": [],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      },
+      "used_import": {
+        "path": "used_import.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      },
+      "exported_import": {
+        "path": "exported_import.py",
+        "syntax_ok": true,
+        "lines": 3,
+        "functions": [],
+        "findings": [],
+        "omitted_findings": 0,
+        "coverage": "checked_complete",
+        "limitations": [
+          "AST and compiler syntax checks only supplied source; no code execution or import resolution.",
+          "Branch score is a simple branch-point heuristic, not a formal complexity metric.",
+          "Duplicate definitions may be intentional; decorated definitions skipped.",
+          "Unused-import hints require complete_module and are not proof of dead code.",
+          "Unused-local hints use Python symbol tables for supplied functions and skip reflective scopes; they are heuristics.",
+          "Findings are capped at 100."
+        ],
+        "language": "python",
+        "suppressed_findings": [],
+        "policy_diagnostics": [],
+        "original_finding_count": 0
+      }
+    },
+    "Ruff": {
+      "mutable_list": [
+        {
+          "cell": null,
+          "code": "B006",
+          "end_location": {
+            "column": 34,
+            "row": 1
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_list.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "None",
+                "end_location": {
+                  "column": 34,
+                  "row": 1
+                },
+                "location": {
+                  "column": 32,
+                  "row": 1
+                }
+              },
+              {
+                "content": "    if values is None:\n        values = []\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 2
+                },
+                "location": {
+                  "column": 1,
+                  "row": 2
+                }
+              }
+            ],
+            "message": "Replace with `None`; initialize within function"
+          },
+          "location": {
+            "column": 32,
+            "row": 1
+          },
+          "message": "Do not use mutable data structures for argument defaults",
+          "name": "mutable-argument-default",
+          "noqa_row": 1,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/mutable-argument-default"
+        }
+      ],
+      "mutable_dict": [
+        {
+          "cell": null,
+          "code": "B006",
+          "end_location": {
+            "column": 29,
+            "row": 1
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_dict.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "None",
+                "end_location": {
+                  "column": 29,
+                  "row": 1
+                },
+                "location": {
+                  "column": 27,
+                  "row": 1
+                }
+              },
+              {
+                "content": "    if options is None:\n        options = {}\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 2
+                },
+                "location": {
+                  "column": 1,
+                  "row": 2
+                }
+              }
+            ],
+            "message": "Replace with `None`; initialize within function"
+          },
+          "location": {
+            "column": 27,
+            "row": 1
+          },
+          "message": "Do not use mutable data structures for argument defaults",
+          "name": "mutable-argument-default",
+          "noqa_row": 1,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/mutable-argument-default"
+        }
+      ],
+      "mutable_factory_scope": [
+        {
+          "cell": null,
+          "code": "B006",
+          "end_location": {
+            "column": 38,
+            "row": 1
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_factory_scope.py",
+          "fix": {
+            "applicability": "unsafe",
+            "edits": [
+              {
+                "content": "None",
+                "end_location": {
+                  "column": 38,
+                  "row": 1
+                },
+                "location": {
+                  "column": 32,
+                  "row": 1
+                }
+              },
+              {
+                "content": "    if values is None:\n        values = list()\n",
+                "end_location": {
+                  "column": 1,
+                  "row": 2
+                },
+                "location": {
+                  "column": 1,
+                  "row": 2
+                }
+              }
+            ],
+            "message": "Replace with `None`; initialize within function"
+          },
+          "location": {
+            "column": 32,
+            "row": 1
+          },
+          "message": "Do not use mutable data structures for argument defaults",
+          "name": "mutable-argument-default",
+          "noqa_row": 1,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/mutable-argument-default"
+        }
+      ],
+      "bare_except_pass": [
+        {
+          "cell": null,
+          "code": "E722",
+          "end_location": {
+            "column": 7,
+            "row": 3
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_pass.py",
+          "fix": null,
+          "location": {
+            "column": 1,
+            "row": 3
+          },
+          "message": "Do not use bare `except`",
+          "name": "bare-except",
+          "noqa_row": 3,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/bare-except"
+        }
+      ],
+      "bare_except_return": [
+        {
+          "cell": null,
+          "code": "E722",
+          "end_location": {
+            "column": 11,
+            "row": 4
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_return.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 4
+          },
+          "message": "Do not use bare `except`",
+          "name": "bare-except",
+          "noqa_row": 4,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/bare-except"
+        }
+      ],
+      "duplicate_string": [
+        {
+          "cell": null,
+          "code": "F601",
+          "end_location": {
+            "column": 12,
+            "row": 3
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/duplicate_string.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 3
+          },
+          "message": "Dictionary key literal `'width'` repeated",
+          "name": "multi-value-repeated-key-literal",
+          "noqa_row": 3,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/multi-value-repeated-key-literal"
+        }
+      ],
+      "duplicate_number": [
+        {
+          "cell": null,
+          "code": "F601",
+          "end_location": {
+            "column": 6,
+            "row": 3
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/duplicate_number.py",
+          "fix": null,
+          "location": {
+            "column": 5,
+            "row": 3
+          },
+          "message": "Dictionary key literal `1` repeated",
+          "name": "multi-value-repeated-key-literal",
+          "noqa_row": 3,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/multi-value-repeated-key-literal"
+        }
+      ],
+      "unused_import": [
+        {
+          "cell": null,
+          "code": "F401",
+          "end_location": {
+            "column": 12,
+            "row": 1
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/unused_import.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "",
+                "end_location": {
+                  "column": 1,
+                  "row": 2
+                },
+                "location": {
+                  "column": 1,
+                  "row": 1
+                }
+              }
+            ],
+            "message": "Remove unused import: `math`"
+          },
+          "location": {
+            "column": 8,
+            "row": 1
+          },
+          "message": "`math` imported but unused",
+          "name": "unused-import",
+          "noqa_row": 1,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unused-import"
+        }
+      ],
+      "unused_from": [
+        {
+          "cell": null,
+          "code": "F401",
+          "end_location": {
+            "column": 25,
+            "row": 1
+          },
+          "filename": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/unused_from.py",
+          "fix": {
+            "applicability": "safe",
+            "edits": [
+              {
+                "content": "",
+                "end_location": {
+                  "column": 1,
+                  "row": 2
+                },
+                "location": {
+                  "column": 1,
+                  "row": 1
+                }
+              }
+            ],
+            "message": "Remove unused import: `pathlib.Path`"
+          },
+          "location": {
+            "column": 21,
+            "row": 1
+          },
+          "message": "`pathlib.Path` imported but unused",
+          "name": "unused-import",
+          "noqa_row": 1,
+          "severity": "error",
+          "url": "https://docs.astral.sh/ruff/rules/unused-import"
+        }
+      ],
+      "safe_default": [],
+      "typed_except": [],
+      "unique_keys": [],
+      "used_import": [],
+      "exported_import": []
+    },
+    "Semgrep": {
+      "mutable_list": {
+        "results": [
+          {
+            "check_id": "benchmarks.comparison.comparison-mutable-list-default",
+            "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_list.py",
+            "start": {
+              "line": 1,
+              "col": 1,
+              "offset": 0
+            },
+            "end": {
+              "line": 3,
+              "col": 18,
+              "offset": 78
+            },
+            "extra": {
+              "message": "List literal used as a function default (fixture pattern).",
+              "metadata": {},
+              "severity": "WARNING",
+              "fingerprint": "requires login",
+              "lines": "requires login",
+              "validation_state": "NO_VALIDATOR",
+              "engine_kind": "OSS"
+            }
+          }
+        ],
+        "errors": []
+      },
+      "mutable_dict": {
+        "results": [
+          {
+            "check_id": "benchmarks.comparison.comparison-mutable-dict-default",
+            "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_dict.py",
+            "start": {
+              "line": 1,
+              "col": 1,
+              "offset": 0
+            },
+            "end": {
+              "line": 3,
+              "col": 19,
+              "offset": 78
+            },
+            "extra": {
+              "message": "Dictionary literal used as a function default (fixture pattern).",
+              "metadata": {},
+              "severity": "WARNING",
+              "fingerprint": "requires login",
+              "lines": "requires login",
+              "validation_state": "NO_VALIDATOR",
+              "engine_kind": "OSS"
+            }
+          }
+        ],
+        "errors": []
+      },
+      "mutable_factory_scope": {
+        "results": [],
+        "errors": []
+      },
+      "bare_except_pass": {
+        "results": [
+          {
+            "check_id": "benchmarks.comparison.comparison-bare-except",
+            "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_pass.py",
+            "start": {
+              "line": 1,
+              "col": 1,
+              "offset": 0
+            },
+            "end": {
+              "line": 4,
+              "col": 9,
+              "offset": 40
+            },
+            "extra": {
+              "message": "Bare exception handler (fixture pattern).",
+              "metadata": {},
+              "severity": "WARNING",
+              "fingerprint": "requires login",
+              "lines": "requires login",
+              "validation_state": "NO_VALIDATOR",
+              "engine_kind": "OSS"
+            }
+          }
+        ],
+        "errors": []
+      },
+      "bare_except_return": {
+        "results": [
+          {
+            "check_id": "benchmarks.comparison.comparison-bare-except",
+            "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_return.py",
+            "start": {
+              "line": 2,
+              "col": 5,
+              "offset": 28
+            },
+            "end": {
+              "line": 5,
+              "col": 20,
+              "offset": 90
+            },
+            "extra": {
+              "message": "Bare exception handler (fixture pattern).",
+              "metadata": {},
+              "severity": "WARNING",
+              "fingerprint": "requires login",
+              "lines": "requires login",
+              "validation_state": "NO_VALIDATOR",
+              "engine_kind": "OSS"
+            }
+          }
+        ],
+        "errors": []
+      },
+      "duplicate_string": {
+        "results": [],
+        "errors": []
+      },
+      "duplicate_number": {
+        "results": [],
+        "errors": []
+      },
+      "unused_import": {
+        "results": [],
+        "errors": []
+      },
+      "unused_from": {
+        "results": [],
+        "errors": []
+      },
+      "safe_default": {
+        "results": [],
+        "errors": []
+      },
+      "typed_except": {
+        "results": [],
+        "errors": []
+      },
+      "unique_keys": {
+        "results": [],
+        "errors": []
+      },
+      "used_import": {
+        "results": [],
+        "errors": []
+      },
+      "exported_import": {
+        "results": [],
+        "errors": []
+      }
+    }
+  },
+  "semgrep_full_response": {
+    "version": "1.187.0",
+    "results": [
+      {
+        "check_id": "benchmarks.comparison.comparison-bare-except",
+        "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_pass.py",
+        "start": {
+          "line": 1,
+          "col": 1,
+          "offset": 0
+        },
+        "end": {
+          "line": 4,
+          "col": 9,
+          "offset": 40
+        },
+        "extra": {
+          "message": "Bare exception handler (fixture pattern).",
+          "metadata": {},
+          "severity": "WARNING",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      },
+      {
+        "check_id": "benchmarks.comparison.comparison-bare-except",
+        "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_return.py",
+        "start": {
+          "line": 2,
+          "col": 5,
+          "offset": 28
+        },
+        "end": {
+          "line": 5,
+          "col": 20,
+          "offset": 90
+        },
+        "extra": {
+          "message": "Bare exception handler (fixture pattern).",
+          "metadata": {},
+          "severity": "WARNING",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      },
+      {
+        "check_id": "benchmarks.comparison.comparison-mutable-dict-default",
+        "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_dict.py",
+        "start": {
+          "line": 1,
+          "col": 1,
+          "offset": 0
+        },
+        "end": {
+          "line": 3,
+          "col": 19,
+          "offset": 78
+        },
+        "extra": {
+          "message": "Dictionary literal used as a function default (fixture pattern).",
+          "metadata": {},
+          "severity": "WARNING",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      },
+      {
+        "check_id": "benchmarks.comparison.comparison-mutable-list-default",
+        "path": "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_list.py",
+        "start": {
+          "line": 1,
+          "col": 1,
+          "offset": 0
+        },
+        "end": {
+          "line": 3,
+          "col": 18,
+          "offset": 78
+        },
+        "extra": {
+          "message": "List literal used as a function default (fixture pattern).",
+          "metadata": {},
+          "severity": "WARNING",
+          "fingerprint": "requires login",
+          "lines": "requires login",
+          "validation_state": "NO_VALIDATOR",
+          "engine_kind": "OSS"
+        }
+      }
+    ],
+    "errors": [],
+    "paths": {
+      "scanned": [
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_pass.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/bare_except_return.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/duplicate_number.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/duplicate_string.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/exported_import.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_dict.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_factory_scope.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/mutable_list.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/safe_default.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/typed_except.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/unique_keys.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/unused_from.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/unused_import.py",
+        "/tmp/patchpilot-lint-fixtures-4q4v9bcb/used_import.py"
+      ]
+    },
+    "time": {
+      "rules": [],
+      "rules_parse_time": 0.00039696693420410156,
+      "profiling_times": {
+        "config_time": 0.13779187202453613,
+        "core_time": 1.328965663909912,
+        "ignores_time": 0.00011348724365234375,
+        "total_time": 1.4714043140411377
+      },
+      "parsing_time": {
+        "total_time": 0.08737945556640625,
+        "per_file_time": {
+          "mean": 0.002080463227771577,
+          "std_dev": 1.815383663026188e-05
+        },
+        "very_slow_stats": {
+          "time_ratio": 0.0,
+          "count_ratio": 0.0
+        },
+        "very_slow_files": []
+      },
+      "scanning_time": {
+        "total_time": 0.14404869079589844,
+        "per_file_time": {
+          "mean": 0.010289192199707033,
+          "std_dev": 7.096243331261577e-05
+        },
+        "very_slow_stats": {
+          "time_ratio": 0.0,
+          "count_ratio": 0.0
+        },
+        "very_slow_files": []
+      },
+      "matching_time": {
+        "total_time": 0.05202937126159668,
+        "per_file_and_rule_time": {
+          "mean": 0.0012387945538475398,
+          "std_dev": 7.538956403361957e-06
+        },
+        "very_slow_stats": {
+          "time_ratio": 0.0,
+          "count_ratio": 0.0
+        },
+        "very_slow_rules_on_files": []
+      },
+      "tainting_time": {
+        "total_time": 0.0,
+        "per_def_and_rule_time": {
+          "mean": 0.0,
+          "std_dev": 0.0
+        },
+        "very_slow_stats": {
+          "time_ratio": 0.0,
+          "count_ratio": 0.0
+        },
+        "very_slow_rules_on_defs": []
+      },
+      "fixpoint_timeouts": [],
+      "prefiltering": {
+        "project_level_time": 0.0,
+        "file_level_time": 0.0,
+        "rules_with_project_prefilters_ratio": 0.0,
+        "rules_with_file_prefilters_ratio": 0.0,
+        "rules_selected_ratio": 1.0,
+        "rules_matched_ratio": 1.0
+      },
+      "targets": [],
+      "total_bytes": 0,
+      "max_memory_bytes": 113500544
+    },
+    "engine_requested": "OSS",
+    "skipped_rules": [],
+    "profiling_results": []
+  }
+}

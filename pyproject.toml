@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "patchpilot-mcp"
-version = "0.4.1"
+version = "0.4.2"
 description = "Incremental review of explicit source and unified diff text."
 readme = "README.md"
 requires-python = ">=3.10"

@@ -1,3 +1,18 @@
+# PatchPilot v0.4.2 benchmark update
+
+The v0.4.2 candidate reran the same authored 60-file/two-edit workload with eleven repetitions and two warmups after strict encoding changes. The raw result is [results-v042/results.json](results-v042/results.json), tied to aggregate runtime source SHA-256 `ca7db1b7b18ea2154650ab04ee05fe7181846c8f571742bc002466ac8928e9b1`.
+
+- Full/incremental exact input bytes: 272,833 / 29,393 (89.227% reduction).
+- Full/incremental exact o200k_base tokens, tiktoken 0.14.0: 76,427 / 11,149 (85.412% reduction). Not billed API usage.
+- Full/incremental median sum of local CLI wall times: 402.489 / 149.987 ms (2.683× ratio). Not a cross-machine speed guarantee.
+- Matching full/incremental manifests, open finding identities and common diff results; 60 vs 2 freshly checked files.
+- Near-limit 261,888-byte valid JSON: 70.210 ms median, 77.410 ms p95 nearest-rank; 11 local repetitions.
+- Sixteen hand-labeled synthetic fixtures matched all 13 expected observations without extras on this particular set. Not a real-world accuracy claim.
+
+The earlier v0.4.0 evidence and complete reproducibility method appear below. The separate narrow comparison with selected Ruff and local Semgrep ordinary lint patterns is [comparison/README.md](comparison/README.md). These tools have substantially different rules and purposes.
+
+---
+
 # PatchPilot benchmark: explicit edit review
 
 ## Result at a glance

@@ -427,7 +427,7 @@ def review_snapshot(
     prior = _prior_manifest(previous_manifest)
     normalized = _batch_entries(entries)
     profile = (
-        f"0.4.1/t={complexity_threshold}/policy={hash_source(config_toml or '')[:24]}"
+        f"0.4.2/t={complexity_threshold}/policy={hash_source(config_toml or '')[:24]}"
     )
     (
         report,

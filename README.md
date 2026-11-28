@@ -6,7 +6,7 @@
 
 **A focused review loop, not a fresh repository scan.**
 
-[![Version](https://img.shields.io/badge/source-v0.4.1-315d85?style=flat-square)](CHANGELOG.md) [![PyPI](https://img.shields.io/pypi/v/patchpilot-mcp?style=flat-square&color=3776ab)](https://pypi.org/project/patchpilot-mcp/) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v0.4.1-7047b5?style=flat-square)](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
+[![Version](https://img.shields.io/badge/source-v0.4.2-315d85?style=flat-square)](CHANGELOG.md) [![PyPI](https://img.shields.io/pypi/v/patchpilot-mcp?style=flat-square&color=3776ab)](https://pypi.org/project/patchpilot-mcp/) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-v0.4.1-7047b5?style=flat-square)](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
@@ -16,7 +16,7 @@ PatchPilot helps coding agents and developers inspect *explicitly supplied chang
 
 ## Quick start (3 steps)
 
-**1. Install** the published package in your Python 3.10+ environment:
+**1. Install** the currently published package in your Python 3.10+ environment (0.4.1 while 0.4.2 is prepared):
 
 ```sh
 python -m pip install patchpilot-mcp==0.4.1
@@ -108,7 +108,15 @@ If no staged changes exist, the CLI reports `NO_INPUT`, `syntax_ok: null`, and e
 
 ### Empty input and encoding
 
-Direct CLI input is decoded as strict UTF-8. Invalid bytes return a clear encoding error and status 2; they are never replaced. Direct empty stdin and empty diff/Python-fragment/JSON/JS/source requests without explicit complete-file intent return `NO_INPUT` with `syntax_ok: null` and unknown coverage. An intentional empty complete file can be identified with `review_source` (`complete: true`), an explicit snapshot/changed-file entry, or Python CLI `--complete-module`. An empty full Python/JS file may be valid; a full empty JSON document is invalid. Nonempty whitespace-only source is still actual supplied text, not missing input.
+Direct CLI input is decoded as strict UTF-8. In v0.4.2 invalid bytes return `error_code: INPUT_ENCODING`, the zero-based `byte_offset`, status 2 and empty stdout; they are never replaced. The prior v0.4.1 release already reports the human-readable encoding error and status 2, but not the two additional fields. Direct empty stdin and empty diff/Python-fragment/JSON/JS/source requests without explicit complete-file intent return `NO_INPUT` with `syntax_ok: null` and unknown coverage. An intentional empty complete file can be identified with `review_source` (`complete: true`), an explicit snapshot/changed-file entry, or Python CLI `--complete-module`. An empty full Python/JS file may be valid; a full empty JSON document is invalid. Nonempty whitespace-only source is still actual supplied text, not missing input.
+
+**Byte-exact test (Windows, macOS, Linux).** Avoid piping through a text shell: some PowerShell/terminal paths may decode and re-encode bytes before the CLI receives them. Use the interpreter itself to hand off raw bytes:
+
+```sh
+python -c "import subprocess,sys; p=subprocess.run([sys.executable,'-m','patchpilot','python'],input=bytes([120,61,255])); print(p.returncode)"
+```
+
+The raw `FF` byte is not UTF-8; expect `INPUT_ENCODING`, zero-based offset `2`, and exit `2`. If a caller already substituted Unicode `U+FFFD` (replacement character), the received bytes are valid UTF-8 (`EF BF BD`), so the Python parser can correctly report `PYTHON_SYNTAX` and exit `1`. The tool cannot recover discarded bytes. MCP source arguments are strings, not raw byte streams. Unpaired surrogate text is rejected, not silently repaired; a raw byte offset is unavailable in that case.
 
 All direct source parsers count omitted findings; `review_source` reports `checked_incomplete_findings` when output truncation occurs. Snapshot and changed reports carry `omitted_source_findings` as a separately identified unclassified subset of aggregate omissions; no complete replacement stamp is issued for a truncated source. Smaller explicit scopes are needed to recover every observation.
 
@@ -274,27 +282,29 @@ PatchPilot is not a replacement for compilers, project tests, dedicated linters 
 
 See [optional workflows](examples/WORKFLOWS.md) for manual pre-commit, a local container, MCP host configurations and handling a previously reviewed SARIF artifact. These are examples, not evidence of an executed CI, container build, or host installation.
 
-## Measured changed-only performance (v0.4.0)
+## Measured changed-only performance (v0.4.2)
 
-On a **synthetic 60-file project, two edited files**, the earlier v0.4.0 benchmark
-compares fresh full source input with a caller-retained incremental
-manifest. Both paths send the same explicit diff, produce equal complete
-manifests and matching open-finding identities; 58 unchanged files are not
-freshly analyzed.
+A synthetic 60-file project with two edited files was reviewed in eleven measured repetitions after two warmups. Both paths use the same explicit diff and return equal complete manifests and open-finding identities. The incremental path analyzes the two changed files; 58 unchanged files are not freshly analyzed.
 
-| Measured input / local CLI latency | Full | Incremental |
+| Exact input / local CLI latency | Full | Incremental |
 |---|---:|---:|
 | UTF-8 bytes | 272,833 | 29,393 |
 | Input tokens (tiktoken 0.14.0, o200k_base) | 76,427 | 11,149 |
-| Median local CLI wall time (11 repeats) | 330.924 ms | 106.526 ms |
+| Median local CLI wall time | 402.489 ms | 149.987 ms |
 
-**85.4% fewer measured tokenizer input tokens** and
-a **3.11× full-to-incremental latency ratio** in this synthetic
-workload. A one-time full baseline is required. This is not actual billed
-API usage, model latency, real-world accuracy, or a general guarantee.
-See [benchmark methodology and reproducible inputs](benchmarks/BENCHMARK.md).
+**89.227% fewer input bytes**, **85.412% fewer measured tokenizer input tokens**, and a **2.683× full-to-incremental local latency ratio** for this synthetic workload. A one-time full baseline is required. These are not actual API bills, model latency, or universal guarantees. [Raw v0.4.2 result](benchmarks/results-v042/results.json) · [Methodology and earlier v0.4.0 evidence](benchmarks/BENCHMARK.md).
 
-A separate hand-labeled check of three benign public commits (six file snapshots) matched both expected unused-import observations and reported no unexpected findings on that tiny selected sample; not a general false-positive estimate.
+### Narrow comparison with Ruff and Semgrep
+
+A separate authored set of 14 small Python modules contains nine issue cases and five clean controls. The comparison is deliberately limited to ordinary maintainability cases: mutable defaults, bare exception handlers, repeated literal keys and unused imports. Ruff 0.17.6 used four selected lint rules; Semgrep 1.187.0 used only three local benign syntax patterns covering two categories.
+
+| Selected configuration | Detected issue cases | Missed issue cases | Clean controls clear | Cases not covered |
+|:--|--:|--:|--:|--:|
+| PatchPilot 0.4.2 | 8 | 1 | 5 | 0 |
+| Ruff selected rules | 9 | 0 | 5 | 0 |
+| Semgrep local patterns | 4 | 1 | 2 | 7 |
+
+Ruff identified a `list()` default that PatchPilot's literal heuristic did not. The local Semgrep patterns do not cover repeated keys or unused imports; those seven cases are excluded rather than scored as misses. All covered clean controls were clear. This small non-random fixture set does not estimate real-world false-positive rates or demonstrate general tool superiority. It does not test security, vulnerabilities, or exploitability. [Exact cases, raw results and reproduction](benchmarks/comparison/README.md).
 
 ## Instruction template for coding agents
 
@@ -345,8 +355,8 @@ Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Pyth
 
 ## Distribution status and migration
 
-Version 0.4.1 preserves all twelve tools and older public Python imports while splitting analysis implementation. Version 0.4.0 introduced six additional tools and one manually selected prompt; 0.4.1 retains these and the manifest fields. Review profiles now include 0.4.1 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.4.2 preserves all twelve tools, the existing prompt, manifest fields, result schema and public Python imports. CLI encoding errors retain exit 2 and the existing message while adding a stable error code and byte offset. Review profiles now include 0.4.2 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
 
-Version 0.4.1 is published on [PyPI](https://pypi.org/project/patchpilot-mcp/0.4.1/), [GitHub Releases](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/releases/tag/v0.4.1), and the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) under `io.github.ahmedsaeed1-eng/patchpilot-mcp`. The registry listing points to the PyPI package through the [server.json](server.json) metadata. See the successful [PyPI release workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127113811) and [registry publication workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127459267). These manually dispatched workflows use trusted publishing and GitHub OIDC; publishing is not triggered by ordinary pushes. The registry workflow is pinned to the tested v0.4.1 commit and validates package metadata; future releases must update that pin deliberately.
+The prior immutable version 0.4.1 is published on [PyPI](https://pypi.org/project/patchpilot-mcp/0.4.1/), [GitHub Releases](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/releases/tag/v0.4.1), and the [official MCP Registry](https://registry.modelcontextprotocol.io/?q=io.github.ahmedsaeed1-eng%2Fpatchpilot-mcp) under `io.github.ahmedsaeed1-eng/patchpilot-mcp`. The existing registry listing points to PyPI v0.4.1; the source [server.json](server.json) prepares v0.4.2. See the successful [PyPI release workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127113811) and [registry publication workflow](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/runs/46127459267). These manually dispatched workflows use trusted publishing and GitHub OIDC; publishing is not triggered by ordinary pushes. The registry workflow is pinned to the tested v0.4.1 commit and validates package metadata; the v0.4.2 candidate is not yet published and its pin must only be updated after the coordinator verifies the release.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).

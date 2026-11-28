@@ -5,7 +5,7 @@ from pathlib import Path
 from patchpilot.changed import review_source
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIRS = ("patchpilot", "tests", "tools", "benchmarks")
+SOURCE_DIRS = ("patchpilot", "tests", "tools", "benchmarks", "benchmarks/comparison")
 
 
 def source_paths():

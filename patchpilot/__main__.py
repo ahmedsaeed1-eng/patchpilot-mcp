@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from .analysis import MAX_BYTES, InputError, review_diff, review_python
-from .common import no_input
+from .common import EncodingError, no_input
 from .json_review import review_json
 from .js_review import review_javascript
 from .sarif import export_sarif
@@ -125,8 +125,9 @@ def _read_input(action):
     try:
         text = raw.decode("utf-8", errors="strict")
     except UnicodeDecodeError as exc:
-        raise InputError(
-            f"Invalid UTF-8 encoding at byte offset {exc.start}; supply valid UTF-8 text."
+        raise EncodingError(
+            f"Invalid UTF-8 encoding at byte offset {exc.start}; supply valid UTF-8 text.",
+            byte_offset=exc.start,
         ) from exc
     return raw, text
 
@@ -237,6 +238,18 @@ def main() -> int:
         report, status = _execute(args, raw, text)
         print(json.dumps(report, indent=2, ensure_ascii=True))
         return status
+    except EncodingError as exc:
+        print(
+            json.dumps(
+                {
+                    "error": str(exc),
+                    "error_code": "INPUT_ENCODING",
+                    "byte_offset": exc.byte_offset,
+                }
+            ),
+            file=sys.stderr,
+        )
+        return 2
     except (InputError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
         print(json.dumps({"error": str(exc)}), file=sys.stderr)
         return 2

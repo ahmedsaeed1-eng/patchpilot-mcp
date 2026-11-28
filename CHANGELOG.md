@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2
+
+- Provide stable `INPUT_ENCODING` classification and zero-based raw-byte offset on invalid UTF-8 CLI input, retaining exit 2 and the human-readable error.
+- Add cross-platform byte-exact regression cases distinguishing raw invalid bytes, valid UTF-8 replacement text and binary file redirection.
+- Add a small, fixed ordinary code-quality comparison and v0.4.2 benchmark evidence; document scope and limitations without general superiority claims.
+
 ## 0.4.1
 
 - Split `analysis.py` into compatible public facade, shared primitives, diff parser and Python review implementation.

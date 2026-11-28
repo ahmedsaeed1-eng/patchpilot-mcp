@@ -13,13 +13,21 @@ class InputError(ValueError):
     """Supplied text is unsupported or exceeds the review budget."""
 
 
+class EncodingError(InputError):
+    """Input is not valid UTF-8 at the supplied text/byte boundary."""
+
+    def __init__(self, message: str, byte_offset: int | None = None):
+        super().__init__(message)
+        self.byte_offset = byte_offset
+
+
 def bounded(text: str, *, name: str) -> list[str]:
     if len(text) > MAX_BYTES:
         raise InputError(f"{name} exceeds {MAX_BYTES} UTF-8 bytes")
     try:
         byte_count = len(text.encode("utf-8"))
     except UnicodeError as exc:
-        raise InputError(f"{name} is not valid UTF-8 text") from exc
+        raise EncodingError(f"{name} is not valid UTF-8 text") from exc
     if byte_count > MAX_BYTES:
         raise InputError(f"{name} exceeds {MAX_BYTES} UTF-8 bytes")
     lines = text.split("\n")

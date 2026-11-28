@@ -1,0 +1,24 @@
+rules:
+  - id: comparison-mutable-list-default
+    languages: [python]
+    severity: WARNING
+    message: List literal used as a function default (fixture pattern).
+    pattern: |
+      def $FUNC(..., $PARAM=[], ...):
+          ...
+  - id: comparison-mutable-dict-default
+    languages: [python]
+    severity: WARNING
+    message: Dictionary literal used as a function default (fixture pattern).
+    pattern: |
+      def $FUNC(..., $PARAM={}, ...):
+          ...
+  - id: comparison-bare-except
+    languages: [python]
+    severity: WARNING
+    message: Bare exception handler (fixture pattern).
+    pattern: |
+      try:
+          ...
+      except:
+          ...

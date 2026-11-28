@@ -35,6 +35,9 @@ class PatchRegressionTests(unittest.TestCase):
             self.assertIn(
                 "Invalid UTF-8 encoding at byte offset", json.loads(p.stderr)["error"]
             )
+            error = json.loads(p.stderr)
+            self.assertEqual(error["error_code"], "INPUT_ENCODING")
+            self.assertIsInstance(error["byte_offset"], int)
             self.assertEqual(p.stdout, b"")
         with self.assertRaises(common.InputError):
             review_source("\ud800", "f.py")
