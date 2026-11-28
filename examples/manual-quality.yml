@@ -1,0 +1,63 @@
+# Reference workflow: explicitly copy into .github/workflows/ in a trusted
+# checkout of PatchPilot. It is not activated by placing it here.
+name: Manual source quality report
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Small original Python sample, without confidential data"
+        required: true
+        type: string
+      display_path:
+        description: "Display label (not a file to access)"
+        required: true
+        default: snippet.py
+        type: string
+  workflow_call:
+    inputs:
+      source:
+        description: Original Python text, no confidential data
+        required: true
+        type: string
+      display_path:
+        description: Display label only
+        required: false
+        default: snippet.py
+        type: string
+permissions:
+  contents: read
+jobs:
+  quality:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install .
+      - name: Review explicitly supplied source
+        shell: bash
+        env:
+          REVIEW_SOURCE: ${{ inputs.source }}
+          REVIEW_PATH: ${{ inputs.display_path }}
+        run: |
+          mkdir -p quality-report
+          status=0
+          printf '%s' "$REVIEW_SOURCE" | python -m patchpilot python --path="$REVIEW_PATH" --complete-module > quality-report/report.json || status=$?
+          if [ "$status" -gt 1 ]; then exit "$status"; fi
+          python -m patchpilot sarif < quality-report/report.json > quality-report/report.sarif
+          printf 'exit_status=%s\n' "$status" > quality-report/status.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explicit-source-quality
+          path: quality-report/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Check the reported result
+        shell: bash
+        run: |
+          if grep -qx 'exit_status=1' quality-report/status.txt; then exit 1; fi

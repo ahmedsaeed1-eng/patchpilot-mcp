@@ -1,0 +1,5 @@
+{
+  "path": "sample.ts",
+  "source": "const quantity: number = 3;\n",
+  "language": "typescript"
+}

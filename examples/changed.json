@@ -1,0 +1,10 @@
+{
+  "diff": "--- a/inventory.py\n+++ b/inventory.py\n@@ -1 +1 @@\n-def items(values=None): return values\n+def items(values=[]): return values\n",
+  "entries": [
+    {
+      "path": "inventory.py",
+      "source": "def items(values=[]): return values\n",
+      "previous_source": "def items(values=None): return values\n"
+    }
+  ]
+}

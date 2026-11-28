@@ -1,0 +1,29 @@
+# Opt-in reference only: copy to .github/workflows/ in your own repository.
+# This workflow uploads one previously reviewed report. It performs no analysis.
+name: Upload reviewed quality SARIF
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_upload:
+        description: Confirm that quality-report/report.sarif is reviewed and suitable for this repository
+        type: boolean
+        required: true
+        default: false
+permissions: {}
+jobs:
+  upload:
+    if: inputs.confirm_upload
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Upload the supplied quality report
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: quality-report/report.sarif
+          category: patchpilot-manual-quality

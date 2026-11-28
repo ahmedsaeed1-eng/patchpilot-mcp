@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "patchpilot": {
+      "command": "docker",
+      "args": ["run", "--rm", "-i", "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,noexec,nosuid,size=32m", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "patchpilot-mcp:local"]
+    }
+  }
+}

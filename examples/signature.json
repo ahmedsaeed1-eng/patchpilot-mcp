@@ -1,0 +1,14 @@
+{
+  "call_source": "send(\"hello\")",
+  "signature": {
+    "name": "send",
+    "parameters": [
+      {
+        "name": "message"
+      },
+      {
+        "name": "recipient"
+      }
+    ]
+  }
+}

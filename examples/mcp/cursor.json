@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "patchpilot": {
+      "type": "stdio",
+      "command": "/absolute/path/to/python",
+      "args": ["-m", "patchpilot.server"]
+    }
+  }
+}

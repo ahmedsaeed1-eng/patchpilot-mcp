@@ -1,4 +1,6 @@
 import sys
+import json
+from jsonschema import Draft202012Validator
 import unittest
 from pathlib import Path
 from mcp import ClientSession, StdioServerParameters
@@ -25,6 +27,12 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                         "review_snapshot",
                         "review_javascript",
                         "export_sarif",
+                        "review_source",
+                        "review_changed",
+                        "compare_call_signature",
+                        "import_external_sarif",
+                        "compact_report",
+                        "suggest_formatting_patch",
                     },
                 )
                 self.assertTrue(all(t.annotations.readOnlyHint for t in tools.tools))
@@ -70,5 +78,51 @@ class ProtocolTests(unittest.IsolatedAsyncioTestCase):
                 )
                 self.assertFalse(sarif.isError)
                 self.assertEqual(sarif.structuredContent["version"], "2.1.0")
+                schema = json.loads(
+                    (ROOT / "schemas/tool-results-v0.4.json").read_text()
+                )
+                Draft202012Validator.check_schema(schema)
+
+                async def checked(name, args):
+                    value = await client.call_tool(name, args)
+                    self.assertFalse(value.isError, name)
+                    Draft202012Validator(
+                        {"$ref": f"#/$defs/{name}", "$defs": schema["$defs"]}
+                    ).validate(value.structuredContent)
+                    return value.structuredContent
+
+                d = "--- a/a.py\n+++ b/a.py\n@@ -1 +1 @@\n-x=1\n+x=2  \n"
+                entry = {"path": "a.py", "source": "x=2  \n"}
+                changed = await checked(
+                    "review_changed", {"diff": d, "entries": [entry]}
+                )
+                await checked(
+                    "review_source", {"source": "def f(x=[]): pass", "path": "a.py"}
+                )
+                await checked(
+                    "compare_call_signature",
+                    {
+                        "call_source": "f()",
+                        "signature": {"name": "f", "parameters": [{"name": "x"}]},
+                    },
+                )
+                await checked("compact_report", {"report": changed})
+                await checked(
+                    "suggest_formatting_patch", {"diff": d, "entries": [entry]}
+                )
+                await checked(
+                    "import_external_sarif",
+                    {"sarif_text": '{"version":"2.1.0","runs":[]}'},
+                )
+                await checked("review_diff", {"diff": d})
+                await checked("review_python", {"source": "def f(): pass"})
+                await checked("review_json", {"source": "{}"})
+                await checked("review_javascript", {"source": "let x=1"})
+                await checked("review_snapshot", {"entries": [entry]})
+                await checked("export_sarif", {"findings": changed["findings"]})
+                prompts = await client.list_prompts()
+                self.assertEqual([p.name for p in prompts.prompts], ["bounded_review"])
+                selected = await client.get_prompt("bounded_review")
+                self.assertTrue(selected.messages)
                 response = await client.call_tool("review_diff", {"diff": "not a diff"})
                 self.assertTrue(response.isError)

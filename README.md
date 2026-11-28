@@ -6,19 +6,13 @@
 
 **A focused review loop, not a fresh repository scan.**
 
-[![Version](https://img.shields.io/badge/source-v0.3.0-315d85?style=flat-square)](CHANGELOG.md) [![Local tests](https://img.shields.io/badge/local%20tests-55%20passed-238636?style=flat-square)](tests/) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
+[![Version](https://img.shields.io/badge/source-v0.4.0-315d85?style=flat-square)](CHANGELOG.md) [![Local tests](https://img.shields.io/badge/local%20tests-80%20passed-238636?style=flat-square)](tests/) [![GitHub Actions](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/actions/workflows/ci.yml) [![GitHub stars](https://img.shields.io/github/stars/ahmedsaeed1-eng/patchpilot-mcp?style=flat-square&color=e8b04b)](https://github.com/ahmedsaeed1-eng/patchpilot-mcp/stargazers)
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
-PatchPilot helps coding agents and developers inspect *explicitly supplied changes* after an edit. It extracts changed line locations, highlights ordinary Python correctness and maintainability issues, strict JSON syntax and duplicate object keys, JavaScript/JSX/TypeScript/TSX grammar diagnostics, tracks a change budget and guides targeted testing. A caller-retained manifest allows repeated reviews to skip unchanged, previously reviewed source. It does not execute project code, edit files, inspect the workspace, perform security analysis or contact external services.
+PatchPilot helps coding agents and developers inspect *explicitly supplied changes* after an edit. It extracts changed line locations, highlights ordinary Python correctness and maintainability issues, strict JSON syntax and duplicate object keys, JavaScript/JSX/TypeScript/TSX grammar and conservative maintainability diagnostics, Go/Java/C#/Dart grammar diagnostics, tracks a change budget and guides targeted testing. A caller-retained manifest allows repeated reviews to skip unchanged, previously reviewed source. It does not execute project code, edit files, inspect the workspace, perform vulnerability discovery or contact external services. It can summarize metadata from externally generated SARIF reports without executing the external tools.
 
 > **Review contract:** your agent supplies the diff and the affected source, PatchPilot returns observations and next actions. The agent decides what to fix and runs the relevant project tests.
-
-## Watch the local review loop
-
-![Live PatchPilot v0.3 CLI demo](assets/demo.gif)
-
-The demonstration uses the actual v0.3 CLI with [before](examples/before.json) and [after](examples/after.json) snapshot fixtures, including a TypeScript grammar diagnostic and changed-only recheck. Local fixture data only; results are not a remote project audit.
 
 ## Review a change in four steps
 
@@ -28,6 +22,12 @@ The demonstration uses the actual v0.3 CLI with [before](examples/before.json) a
 4. **Close the loop.** Address findings in context, rerun the focused review after each edit, and run relevant project tests.
 
 Use the same module or changed scope, not a new full-repository read, when the next patch is small. PatchPilot cannot observe your editor automatically and does not know what was changed unless the caller provides it.
+
+**Prior version demo (v0.3, actual CLI output):**
+
+![PatchPilot v0.3 CLI demo](assets/demo.gif)
+
+Demo request fixtures: [before](examples/before.json) and [after](examples/after.json).
 
 ### Quick start: MCP
 
@@ -69,11 +69,11 @@ Claude Desktop MCP configuration (use the same installed Python environment):
 }
 ```
 
-Restart or reconnect the host if required. All six tools use stdio and expose structured JSON results.
+Restart or reconnect the host if required. All twelve tools use stdio and expose structured JSON results.
 
 ### Quick start: explicit CLI
 
-From the checkout, Python/JSON/diff operations need only the Python standard library; JavaScript/TypeScript grammar checks require the listed static parser dependencies. The caller supplies text via stdin.
+From the checkout, Python/JSON/diff operations need only the Python standard library; Static grammar checks require the listed static parser dependencies. The caller supplies text via stdin.
 
 ```sh
 python -m patchpilot diff < examples/inventory.diff
@@ -89,10 +89,10 @@ Replace the illustrative filename with an actual affected source file. The tool 
 For a caller-controlled Git workflow, supply the particular staged diff:
 
 ```sh
-git diff --cached --no-color | python -m patchpilot diff
+git diff --cached --no-color --no-ext-diff --no-textconv | python -m patchpilot diff
 ```
 
-The tool never invokes Git; that command is a separate explicit action by the caller. CLI output is JSON on stdout. Exit code 0 means there is no detected error-level finding (warnings may still exist), 1 means a Python or JSON syntax/context error was found, and 2 means malformed or rejected input.
+The tool never invokes Git; that command is a separate explicit action by the caller. CLI output is JSON on stdout. Exit code 0 means there is no detected error-level finding (warnings may still exist), 1 means an error-level finding (or signature mismatch), 2 means malformed/rejected input, and 3 means source/changed review coverage is incomplete without a detected error. Compact, external import, and formatting print projections without an error-level gate.
 
 ## What the review reports
 
@@ -174,7 +174,7 @@ Next, supply entries from the current edit and the previous response's `manifest
 | path | Logical display label, unique per batch |
 | source | Explicit UTF-8 file content or fragment |
 | digest | Optional lowercase SHA-256 of exact UTF-8 text; required without source |
-| language | Optional python, json, javascript, jsx, typescript, tsx, unknown; inferred from extension otherwise |
+| language | Optional python, json, javascript, jsx, typescript, tsx, go, java, csharp, dart, unknown; inferred from extension otherwise |
 | complete | True for full files (default); false for fragments |
 | start_line | Original line represented by first line; default 1, must equal 1 for complete files |
 
@@ -202,6 +202,81 @@ Example stdin request: `examples/snapshot.json`. The host can retain the returne
 
 Converts an explicitly supplied `findings` array (including snapshot `open_findings`) to SARIF 2.1.0. Ordinary review rule identifiers, severity, source labels/locations, evidence designation and stable fingerprints are retained. The CLI `patchpilot sarif` accepts a findings array or a report object from stdin and writes SARIF JSON to stdout. No reports are written to disk automatically and no vulnerabilities or security claims are generated.
 
+## What is new in 0.4
+
+Supply the **post-edit file** alongside the exact diff, instead of reviewing standalone snippets alone. Added files must match the entire supplied source. Existing files require matching hunk text and coordinates; a supplied baseline additionally verifies outside-hunk text. Unknown input, missing sources and capped findings/diagnostics are not represented as a complete review. A full-file syntax error is reported even outside changed lines.
+
+```sh
+python -m patchpilot changed < examples/changed.json
+python -m patchpilot source < examples/source.json
+python -m patchpilot signature < examples/signature.json
+python -m patchpilot changed < examples/changed.json > review.json
+```
+
+| New MCP tool | Explicit request fields | Contract |
+|:--|:--|:--|
+| `review_source` | `source`, `path`, optional `language`, `config_toml`, `complete`, `start_line`, `complexity_threshold` | Language-specific structured observations; syntax is nullable if unsupported/unavailable. |
+| `review_changed` | `diff`, `entries`, optional `config_toml` | Entries contain `path`, `source`, optional `previous_source` and `language`. Changed-line, immutable full-file syntax, and outside-line findings are separated. |
+| `compare_call_signature` | `call_source`, `signature`, optional `language` | Compares explicit simple direct calls to a supplied Python parameter or JS positional contract. No dynamic/import/type resolution. |
+| `import_external_sarif` | `sarif_text`, optional `diff` | Normalizes already-generated SARIF metadata only. External provenance is unverified; separate locations/results retained; unresolved labels not discarded. |
+| `compact_report` | `report`, optional `max_findings` (1–50 per group) | Prioritizes severity; retains hidden known counts, omitted unknown-severity counts and unknown coverage. Retain full reports for future review. |
+| `suggest_formatting_patch` | `diff`, `entries` | Suggests ordinary formatting-only trailing whitespace corrections for context-validated LF Python/JSON where syntax/AST equivalence checks permit; never applies a patch. |
+
+`review_changed` exposes `coverage_complete`, `findings`, `outside_changed_findings`, `suppressed_findings`, `policy_diagnostics`, per-group omission counts and file coverage. Only a matching supplied baseline can mark an unchanged observation `preexisting_verified`. Without it, observations outside added lines remain `outside_changed_lines_unverified`; a matching baseline may instead indicate newly observed behavior. `coverage_complete` refers to the explicitly supplied scope, not proof that code works. Check active findings and tests separately.
+
+### Explicit rule policy
+
+Supply this TOML string as `config_toml` with each relevant call. The tool does not load configuration automatically.
+
+```toml
+[review]
+complexity_threshold = 12
+[rules]
+MUTABLE_DEFAULT = "warning"
+[path_rules."tests/*".rules]
+POSSIBLY_UNUSED_LOCAL = "off"
+```
+
+Inline `# patchpilot: ignore=MUTABLE_DEFAULT reason="intentional shared default"` (or an actual `//` comment in JS/TS) applies only to a matching heuristic on the same line. Suppressions and invalid or unmatched directives are reported. Parse errors cannot be suppressed; a factual finding cannot be disabled.
+
+### Language coverage and interoperable output
+
+Go, Java, C# and Dart have syntax-only Tree-sitter coverage through `review_source`, `review_changed` and `review_snapshot`. JS/TS additionally has conservative duplicate simple lexical declarations and directly unreachable statement hints. No compiler typechecking, cross-file reference analysis or framework-specific validation. Unsupported grammars explicitly return unknown. The manually selected MCP prompt `bounded_review` explains the incremental workflow; it is not applied automatically. [Versioned result schemas](schemas/tool-results-v0.4.json) are generated without connectivity and conformance is tested over actual MCP stdio.
+
+### How it complements other tools
+
+| Tool | Scope |
+|:--|:--|
+| PatchPilot | Caller-supplied diff and source, changed-line context, bounded quality heuristics and retained metadata. |
+| [Ruff](https://docs.astral.sh/ruff/) | Python linter and formatter with a broader Python rule catalog; use separately when appropriate. |
+| [Semgrep](https://semgrep.dev/docs/) | Separate pattern analysis engine with a much larger rule ecosystem. PatchPilot does not perform its scanning or reproduce its findings. |
+
+PatchPilot is not a replacement for compilers, project tests, dedicated linters or reviewed security tools. It does not estimate provider billing or guarantee savings. 
+
+See [optional workflows](examples/WORKFLOWS.md) for manual pre-commit, a local container, MCP host configurations and handling a previously reviewed SARIF artifact. These are examples, not evidence of an executed CI, container build, or host installation.
+
+## Measured changed-only performance
+
+On a **synthetic 60-file project, two edited files**, the v0.4 benchmark
+compares fresh full source input with a caller-retained incremental
+manifest. Both paths send the same explicit diff, produce equal complete
+manifests and matching open-finding identities; 58 unchanged files are not
+freshly analyzed.
+
+| Measured input / local CLI latency | Full | Incremental |
+|---|---:|---:|
+| UTF-8 bytes | 272,833 | 29,393 |
+| Input tokens (tiktoken 0.14.0, o200k_base) | 76,427 | 11,149 |
+| Median local CLI wall time (11 repeats) | 330.924 ms | 106.526 ms |
+
+**85.4% fewer measured tokenizer input tokens** and
+a **3.11× full-to-incremental latency ratio** in this synthetic
+workload. A one-time full baseline is required. This is not actual billed
+API usage, model latency, real-world accuracy, or a general guarantee.
+See [benchmark methodology and reproducible inputs](benchmarks/BENCHMARK.md).
+
+A separate hand-labeled check of three benign public commits (six file snapshots) matched both expected unused-import observations and reported no unexpected findings on that tiny selected sample; not a general false-positive estimate.
+
 ## Instruction template for coding agents
 
 Add the following to your project-specific Codex/Claude instructions if you want a review after every edit:
@@ -209,9 +284,9 @@ Add the following to your project-specific Codex/Claude instructions if you want
 ```text
 After each edit (including new code):
 1. Supply only the current unified diff to PatchPilot review_diff.
-2. For changed Python snippets, supply complete affected definitions or the
-   affected module to review_python, with path label and correct line offset.
-   Mark complete_module only if the entire module was supplied.
+2. Supply the changed full source with review_changed, and the matching
+   previous_source where available. If only a fragment is available, use
+   review_source with the correct offset and complete=false.
 3. Review changed JSON with review_json and JS/TS/JSX/TSX with
    review_javascript. For repeated batches, carry the
    review_snapshot manifest forward and inspect previously unknown coverage.
@@ -224,31 +299,32 @@ After each edit (including new code):
    and actual test results. Never claim tests passed unless they ran.
 ```
 
-This is a caller-side convention, not an automatic watcher or enforcement hook. Python, JSON and JS/JSX/TS/TSX have the documented language-specific checks. Other languages retain diff tracking and test planning only; unknown coverage is not a syntax pass.
+This is a caller-side convention, not an automatic watcher or enforcement hook. Python, JSON and JS/JSX/TS/TSX have the documented language-specific checks. Go, Java, C# and Dart have grammar-only coverage using installed parsers; other languages are unknown. Unknown coverage is not a syntax pass.
 
 ## Boundaries
 
 - Each input is capped at 256 KiB and 6,000 lines. Diff sections: 100. Python AST: 20,000 nodes. Findings: 100. Test-plan line targets: first 30 added and first 30 removed lines per file, separately.
 - Standard text unified diffs with file headers and hunks, Git C-style quoted UTF-8 labels, rename and mode-only metadata are supported. Binary, copy, non-UTF-8 labels and combined diffs are unsupported. File labels are never opened; timestamps are supported only when tab-separated.
 - Syntactically valid code can still be wrong. Code fragments depending on omitted context may report syntax errors in isolation. Import hints are conservative, cannot resolve dynamic references or side effects, and must not be interpreted as proof of dead code.
-- No type checking, dependency analysis, whole-project context, runtime behavior validation, security checks, test execution, automatic editing or formatting. Trailing whitespace is reported, not automatically deleted.
+- No type checking, dependency analysis, whole-project context, runtime behavior validation, vulnerability discovery, test execution, automatic editing or general autoformatting. A formatting-only suggestion may remove trailing whitespace from verified changed lines without applying it.
 - Do not supply secrets or personal data. PatchPilot works with input text only, but the caller controls how text reaches its MCP host.
 
 ## Development
 
 ```sh
 python -m pip install ".[test]"
-ruff check patchpilot tests
-black --check patchpilot tests
+ruff check patchpilot tests tools benchmarks
+black --check patchpilot tests tools benchmarks
 python -m unittest discover -s tests -v
+python tools/generate_schemas.py --check
 ```
 
-Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Python syntax/context, branch score, dictionary keys, definition and import hints, JSON grammar and duplicate coordinates, changed-only snapshot behavior, profile changes, digest-only coverage, findings caps and stable IDs, CLI output and the official MCP client over a real stdio session. Static JS/TS parsers and 4 Hypothesis property checks (75 generated examples each) were added. Local Linux Python 3.12 verification: 55/55 tests, Ruff and Black passed. The GitHub Actions workflow is configured for Python 3.10 and 3.12 on Linux, Windows and macOS; consult actual workflow results.
+Tests cover diff parsing, exact line mapping, malformed and bounded inputs, Python syntax/context, branch score, dictionary keys, definition and import hints, JSON grammar and duplicate coordinates, changed-only snapshot behavior, profile changes, digest-only coverage, findings caps and stable IDs, CLI output and the official MCP client over a real stdio session. Static grammar checks and five Hypothesis properties (four × 75 and one × 50 generated examples). Local Linux Python 3.12 verification: 80/80 tests, Ruff and Black passed. Measured branch-inclusive coverage: 82.83% (1,483/1,769 statements and 693/858 branches; 11 combined coverage data files). CLI subprocesses were included; the stdio MCP subprocess did not write a coverage record on termination, although the actual protocol test passed. Docker, pre-commit runner and desktop MCP hosts have not been tested here. The GitHub Actions workflow is configured for Python 3.10 and 3.12 on Linux, Windows and macOS; consult actual workflow results.
 
 ## Distribution status and migration
 
-Version 0.3.0 preserves the existing four MCP tools and CLI commands, adds two tools, and keeps the old manifest fields. Review profiles now use 0.3.0, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
+Version 0.4.0 preserves the six earlier MCP tools, adds six new tools and one manually selected prompt, and keeps the old manifest fields. Review profiles now include 0.4.0 and explicit rule policy, so old review stamps will not skip a changed-rule review; resupply source for full coverage. See [CHANGELOG.md](CHANGELOG.md).
 
-The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; the package has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
+The [server.json](server.json) follows the [official MCP Registry schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json) and prepares future distribution through PyPI. It is metadata only; this 0.4.0 release has not been published or listed in the registry. Install from source as shown above. A manually dispatched release workflow is prepared for future PyPI trusted publishing; it does not publish on pushes and requires an explicitly enabled publish input plus authorized PyPI trusted-publisher configuration.
 
 MIT licensed. See [LICENSE](LICENSE) and [THIRD_PARTY.md](THIRD_PARTY.md).

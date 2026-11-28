@@ -9,10 +9,7 @@ from .analysis import (
     MAX_FINDINGS,
     InputError,
     bounded,
-    review_python,
 )
-from .json_review import review_json
-from .js_review import review_javascript
 
 MAX_BATCH_BYTES = 1024 * 1024
 OPTIONAL_FIELDS = {"digest", "language", "complete", "start_line"}
@@ -31,6 +28,10 @@ def infer_language(path: str) -> str:
         "cjs": "javascript",
         "ts": "typescript",
         "tsx": "tsx",
+        "go": "go",
+        "java": "java",
+        "cs": "csharp",
+        "dart": "dart",
     }.get(suffix, "unknown")
 
 
@@ -69,6 +70,10 @@ def _normalize(
         "jsx",
         "typescript",
         "tsx",
+        "go",
+        "java",
+        "csharp",
+        "dart",
         "unknown",
     ):
         raise InputError("Unsupported language label")
@@ -150,6 +155,7 @@ def review_snapshot(
     complexity_threshold: int = 10,
     recheck_unchanged: bool = False,
     previous_findings: list[dict] | None = None,
+    config_toml: str | None = None,
 ) -> dict:
     if (
         not isinstance(entries, list)
@@ -164,6 +170,10 @@ def review_snapshot(
         raise InputError("recheck_unchanged must be a boolean")
     if type(complete_snapshot) is not bool:
         raise InputError("complete_snapshot must be a boolean")
+    from .config import parse_policy
+    from .changed import review_source
+
+    parse_policy(config_toml, complexity_threshold)
     prior_open = []
     if previous_findings is not None:
         if (
@@ -195,6 +205,8 @@ def review_snapshot(
     report = []
     manifest = []
     findings = []
+    suppressed = []
+    policy_diagnostics = []
     counts = {
         "added": 0,
         "changed": 0,
@@ -203,7 +215,9 @@ def review_snapshot(
         "omitted_unknown": 0,
     }
     checked = 0
-    profile = f"0.3.0/python-threshold={complexity_threshold}"
+    profile = (
+        f"0.4.0/t={complexity_threshold}/policy={hash_source(config_toml or '')[:24]}"
+    )
     for path, (meta, source) in sorted(normalized.items()):
         if path not in prior:
             status = "added"
@@ -224,50 +238,30 @@ def review_snapshot(
         if need_review:
             if source is None:
                 outcome = "unknown_digest_only"
-            elif meta["language"] == "python":
+            else:
                 try:
-                    result = review_python(
+                    source_result = review_source(
                         source,
                         path,
+                        meta["language"],
+                        config_toml,
                         meta["start_line"],
-                        complexity_threshold,
                         meta["complete"],
+                        complexity_threshold,
                     )
-                    outcome = (
-                        "checked_complete" if meta["complete"] else "checked_fragment"
-                    )
+                    outcome = source_result["coverage"]
+                    if source_result["syntax_ok"] is not None:
+                        result = source_result
                 except InputError:
                     outcome = "unknown_input_limit"
-            elif meta["language"] == "json":
-                try:
-                    result = review_json(source, path, meta["start_line"])
-                    outcome = (
-                        "checked_complete" if meta["complete"] else "checked_fragment"
-                    )
-                except InputError:
-                    outcome = "unknown_input_limit"
-            elif meta["language"] in {"javascript", "jsx", "typescript", "tsx"}:
-                try:
-                    js_result = review_javascript(
-                        source, path, meta["start_line"], meta["language"]
-                    )
-                    if js_result["syntax_ok"] is None:
-                        outcome = js_result["coverage"]
-                    else:
-                        result = js_result
-                        outcome = (
-                            "checked_complete"
-                            if meta["complete"]
-                            else "checked_fragment"
-                        )
-                except InputError:
-                    outcome = "unknown_input_limit"
-            else:
-                outcome = "unknown_unsupported_language"
         if result is not None:
             checked += 1
             reviewed = True
             findings.extend(result["findings"])
+            suppressed.extend(result.get("suppressed_findings", []))
+            policy_diagnostics.extend(
+                dict(x, path=path) for x in result.get("policy_diagnostics", [])
+            )
         elif need_review:
             reviewed = False
         manifest.append(
@@ -279,6 +273,9 @@ def review_snapshot(
             coverage=outcome,
             syntax_ok=result.get("syntax_ok") if result else None,
             finding_count=len(result["findings"]) if result else None,
+            original_finding_count=(
+                result.get("original_finding_count") if result else None
+            ),
             test_plan=_tests(
                 meta, "changed" if status == "unchanged" and need_review else status
             ),
@@ -324,7 +321,7 @@ def review_snapshot(
             continue
         elif (
             row["coverage"] == "checked_complete"
-            and row["finding_count"] < MAX_FINDINGS
+            and (row.get("original_finding_count") or 0) < MAX_FINDINGS
             and row["syntax_ok"] is True
         ):
             # Full successful review replaces earlier findings for this file.
@@ -350,6 +347,10 @@ def review_snapshot(
         files=sorted(report, key=lambda x: x["path"]),
         findings=all_findings[:MAX_FINDINGS],
         omitted_findings=max(0, len(all_findings) - MAX_FINDINGS),
+        suppressed_findings=suppressed[:MAX_FINDINGS],
+        omitted_suppressed_findings=max(0, len(suppressed) - MAX_FINDINGS),
+        policy_diagnostics=policy_diagnostics[:MAX_FINDINGS],
+        omitted_policy_diagnostics=max(0, len(policy_diagnostics) - MAX_FINDINGS),
         open_findings=open_findings[:MAX_FINDINGS],
         omitted_open_findings=max(0, len(open_findings) - MAX_FINDINGS),
         limitations=[
@@ -376,6 +377,10 @@ def normalize_finding(raw: dict) -> dict:
         "recommendation",
         "id",
         "state",
+        "change_scope",
+        "original_severity",
+        "suppression",
+        "evidence_source",
     }:
         raise InputError("Invalid supplied finding fields")
     allowed_codes = {
@@ -395,8 +400,11 @@ def normalize_finding(raw: dict) -> dict:
         "BUILTIN_SHADOWING",
         "POSSIBLY_UNUSED_LOCAL",
         "JS_TS_SYNTAX",
+        "STATIC_SYNTAX",
+        "JS_DUPLICATE_LEXICAL",
+        "JS_UNREACHABLE_STATEMENT",
     }
-    if raw.get("code") not in allowed_codes:
+    if not isinstance(raw.get("code"), str) or raw["code"] not in allowed_codes:
         raise InputError("Unsupported ordinary review finding code")
     result = {}
     for field, limit in (
@@ -419,9 +427,12 @@ def normalize_finding(raw: dict) -> dict:
         except UnicodeError as exc:
             raise InputError(f"Invalid UTF-8 finding {field}") from exc
         result[field] = value
-    if raw.get("severity") not in {"error", "warning", "info"} or raw.get(
-        "evidence"
-    ) not in {"fact", "heuristic"}:
+    if (
+        not isinstance(raw.get("severity"), str)
+        or raw["severity"] not in {"error", "warning", "info"}
+        or not isinstance(raw.get("evidence"), str)
+        or raw["evidence"] not in {"fact", "heuristic"}
+    ):
         raise InputError("Invalid finding severity/evidence")
     result.update(severity=raw["severity"], evidence=raw["evidence"])
     result["line"] = (

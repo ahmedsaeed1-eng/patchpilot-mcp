@@ -1,0 +1,1524 @@
+{
+  "$defs": {
+    "Finding": {
+      "additionalProperties": true,
+      "properties": {
+        "change_scope": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "column": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "evidence": {
+          "enum": [
+            "fact",
+            "heuristic"
+          ]
+        },
+        "id": {
+          "pattern": "^pp-[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "original_severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "recommendation": {
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ]
+        },
+        "state": {
+          "enum": [
+            "current",
+            "carried_unchanged",
+            "carried_unknown"
+          ]
+        },
+        "suppression": {
+          "additionalProperties": true,
+          "properties": {
+            "kind": {
+              "enum": [
+                "inline",
+                "config"
+              ]
+            },
+            "reason": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "severity",
+        "evidence",
+        "path",
+        "line",
+        "message",
+        "recommendation"
+      ],
+      "type": "object"
+    },
+    "compact_report": {
+      "additionalProperties": true,
+      "properties": {
+        "coverage": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "coverage_incomplete": {
+          "type": "boolean"
+        },
+        "finding_groups": {
+          "additionalProperties": true,
+          "properties": {
+            "findings": {
+              "additionalProperties": true,
+              "properties": {
+                "counts": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "info": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "warning": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "warning",
+                    "info"
+                  ],
+                  "type": "object"
+                },
+                "hidden_errors": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_known": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_warnings": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "shown": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "minimum": 1,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "recommendation": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "severity",
+                      "evidence",
+                      "path",
+                      "line",
+                      "recommendation"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "source_omitted_unknown_severity": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "counts",
+                "shown",
+                "hidden_known",
+                "hidden_errors",
+                "hidden_warnings",
+                "source_omitted_unknown_severity"
+              ],
+              "type": "object"
+            },
+            "open_findings": {
+              "additionalProperties": true,
+              "properties": {
+                "counts": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "info": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "warning": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "warning",
+                    "info"
+                  ],
+                  "type": "object"
+                },
+                "hidden_errors": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_known": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_warnings": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "shown": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "minimum": 1,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "recommendation": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "severity",
+                      "evidence",
+                      "path",
+                      "line",
+                      "recommendation"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "source_omitted_unknown_severity": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "counts",
+                "shown",
+                "hidden_known",
+                "hidden_errors",
+                "hidden_warnings",
+                "source_omitted_unknown_severity"
+              ],
+              "type": "object"
+            },
+            "outside_changed_findings": {
+              "additionalProperties": true,
+              "properties": {
+                "counts": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "info": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "warning": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "warning",
+                    "info"
+                  ],
+                  "type": "object"
+                },
+                "hidden_errors": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_known": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_warnings": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "shown": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "minimum": 1,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "recommendation": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "severity",
+                      "evidence",
+                      "path",
+                      "line",
+                      "recommendation"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "source_omitted_unknown_severity": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "counts",
+                "shown",
+                "hidden_known",
+                "hidden_errors",
+                "hidden_warnings",
+                "source_omitted_unknown_severity"
+              ],
+              "type": "object"
+            },
+            "suppressed_findings": {
+              "additionalProperties": true,
+              "properties": {
+                "counts": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "error": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "info": {
+                      "minimum": 0,
+                      "type": "integer"
+                    },
+                    "warning": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "warning",
+                    "info"
+                  ],
+                  "type": "object"
+                },
+                "hidden_errors": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_known": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "hidden_warnings": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "shown": {
+                  "items": {
+                    "additionalProperties": true,
+                    "properties": {
+                      "code": {
+                        "type": "string"
+                      },
+                      "evidence": {
+                        "type": "string"
+                      },
+                      "id": {
+                        "type": "string"
+                      },
+                      "line": {
+                        "minimum": 1,
+                        "type": [
+                          "integer",
+                          "null"
+                        ]
+                      },
+                      "path": {
+                        "type": "string"
+                      },
+                      "recommendation": {
+                        "type": "string"
+                      },
+                      "severity": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "code",
+                      "severity",
+                      "evidence",
+                      "path",
+                      "line",
+                      "recommendation"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "source_omitted_unknown_severity": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "counts",
+                "shown",
+                "hidden_known",
+                "hidden_errors",
+                "hidden_warnings",
+                "source_omitted_unknown_severity"
+              ],
+              "type": "object"
+            }
+          },
+          "required": [
+            "findings",
+            "open_findings",
+            "outside_changed_findings",
+            "suppressed_findings"
+          ],
+          "type": "object"
+        },
+        "has_reported_errors": {
+          "type": "boolean"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "next_action": {
+          "type": "string"
+        },
+        "omitted_policy_diagnostics": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "policy_diagnostic_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "report_kind": {
+          "const": "compact_review"
+        },
+        "unknown_coverage_paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "report_kind",
+        "finding_groups",
+        "coverage",
+        "unknown_coverage_paths",
+        "coverage_incomplete",
+        "has_reported_errors",
+        "next_action",
+        "policy_diagnostic_count",
+        "omitted_policy_diagnostics",
+        "limitations"
+      ],
+      "type": "object"
+    },
+    "compare_call_signature": {
+      "additionalProperties": true,
+      "properties": {
+        "detail": {
+          "type": "object"
+        },
+        "language": {
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "mismatch",
+            "unknown",
+            "matches_supplied_signature"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "reason",
+        "language",
+        "detail",
+        "limitations"
+      ],
+      "type": "object"
+    },
+    "export_sarif": {
+      "additionalProperties": true,
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "runs": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "results": {
+                "items": {
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "tool": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "tool",
+              "results"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "version": {
+          "const": "2.1.0"
+        }
+      },
+      "required": [
+        "$schema",
+        "version",
+        "runs"
+      ],
+      "type": "object"
+    },
+    "import_external_sarif": {
+      "additionalProperties": true,
+      "properties": {
+        "findings": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "correlation": {
+                "enum": [
+                  "changed_line",
+                  "outside_changed_lines",
+                  "outside_supplied_diff",
+                  "unresolved"
+                ]
+              },
+              "id": {
+                "pattern": "^external-[0-9a-f]{24}$",
+                "type": "string"
+              },
+              "line": {
+                "minimum": 1,
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "location": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "path": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "provenance": {
+                "const": "external_unverified"
+              },
+              "result": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "rule_id": {
+                "type": "string"
+              },
+              "run": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "severity": {
+                "enum": [
+                  "error",
+                  "warning",
+                  "info",
+                  "unknown"
+                ]
+              },
+              "tool": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "provenance",
+              "tool",
+              "rule_id",
+              "severity",
+              "path",
+              "line",
+              "correlation",
+              "run",
+              "result",
+              "location"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "normalized_locations": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "supplied_result_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unresolved_count": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "findings",
+        "omitted_findings",
+        "supplied_result_count",
+        "normalized_locations",
+        "unresolved_count",
+        "limitations"
+      ],
+      "type": "object"
+    },
+    "review_changed": {
+      "additionalProperties": true,
+      "properties": {
+        "coverage_complete": {
+          "type": "boolean"
+        },
+        "coverage_statuses": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "baseline_coverage": {
+                "type": "string"
+              },
+              "context_validated": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "coverage": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "syntax_ok": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "coverage",
+              "syntax_ok"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "omitted_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_outside_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_policy_diagnostics": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_suppressed_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "outside_changed_findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "policy_diagnostics": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "line": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "code",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "suppressed_findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "files",
+        "coverage_complete",
+        "coverage_statuses",
+        "findings",
+        "limitations",
+        "omitted_findings",
+        "outside_changed_findings",
+        "omitted_outside_findings",
+        "suppressed_findings",
+        "omitted_suppressed_findings",
+        "policy_diagnostics",
+        "omitted_policy_diagnostics"
+      ],
+      "type": "object"
+    },
+    "review_diff": {
+      "additionalProperties": true,
+      "properties": {
+        "budget": {
+          "additionalProperties": true,
+          "properties": {
+            "changed_lines": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "exceeded": {
+              "type": "boolean"
+            },
+            "files": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "changed_lines",
+            "files",
+            "exceeded"
+          ],
+          "type": "object"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "added": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "added_lines": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "change_kind": {
+                "type": "string"
+              },
+              "hunks": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "new_mode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "new_path": {
+                "type": "string"
+              },
+              "old_mode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "old_path": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "removed": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "removed_lines": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "path",
+              "old_path",
+              "new_path",
+              "added",
+              "removed",
+              "hunks",
+              "added_lines",
+              "removed_lines",
+              "change_kind",
+              "old_mode",
+              "new_mode"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "omitted_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "review_effort": {
+          "enum": [
+            "routine",
+            "elevated"
+          ]
+        },
+        "test_paths": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "test_plan": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "totals": {
+          "additionalProperties": true,
+          "properties": {
+            "added": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "churn": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "files": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "removed": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "files",
+            "added",
+            "removed",
+            "churn"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "totals",
+        "budget",
+        "review_effort",
+        "files",
+        "test_paths",
+        "test_plan",
+        "findings",
+        "limitations",
+        "omitted_findings"
+      ],
+      "type": "object"
+    },
+    "review_javascript": {
+      "additionalProperties": true,
+      "properties": {
+        "coverage": {
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "language": {
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "syntax_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "syntax_ok",
+        "lines",
+        "findings",
+        "limitations",
+        "language",
+        "coverage"
+      ],
+      "type": "object"
+    },
+    "review_json": {
+      "additionalProperties": true,
+      "properties": {
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "syntax_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "syntax_ok",
+        "lines",
+        "findings",
+        "limitations"
+      ],
+      "type": "object"
+    },
+    "review_python": {
+      "additionalProperties": true,
+      "properties": {
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "functions": {
+          "items": {
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "syntax_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "syntax_ok",
+        "lines",
+        "findings",
+        "limitations",
+        "functions"
+      ],
+      "type": "object"
+    },
+    "review_snapshot": {
+      "additionalProperties": true,
+      "properties": {
+        "checked_files": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "complete_snapshot": {
+          "type": "boolean"
+        },
+        "counts": {
+          "additionalProperties": true,
+          "properties": {
+            "added": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "changed": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "omitted_unknown": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "removed": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "unchanged": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "added",
+            "changed",
+            "unchanged",
+            "removed",
+            "omitted_unknown"
+          ],
+          "type": "object"
+        },
+        "files": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "baseline_coverage": {
+                "type": "string"
+              },
+              "context_validated": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "coverage": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "syntax_ok": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "coverage",
+              "syntax_ok"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "manifest": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "complete": {
+                "type": "boolean"
+              },
+              "digest": {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "review_profile": {
+                "type": "string"
+              },
+              "reviewed": {
+                "type": "boolean"
+              },
+              "start_line": {
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "path",
+              "digest",
+              "language",
+              "complete",
+              "start_line",
+              "reviewed",
+              "review_profile"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "omitted_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_open_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_policy_diagnostics": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "omitted_suppressed_findings": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "open_findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "policy_diagnostics": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "line": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "code",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "suppressed_findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "manifest",
+        "complete_snapshot",
+        "counts",
+        "checked_files",
+        "files",
+        "findings",
+        "limitations",
+        "omitted_findings",
+        "open_findings",
+        "omitted_open_findings",
+        "suppressed_findings",
+        "omitted_suppressed_findings",
+        "policy_diagnostics",
+        "omitted_policy_diagnostics"
+      ],
+      "type": "object"
+    },
+    "review_source": {
+      "additionalProperties": true,
+      "properties": {
+        "coverage": {
+          "type": "string"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "language": {
+          "type": "string"
+        },
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "lines": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "original_finding_count": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "path": {
+          "type": "string"
+        },
+        "policy_diagnostics": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "code": {
+                "type": "string"
+              },
+              "line": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "line",
+              "code",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "suppressed_findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "type": "array"
+        },
+        "syntax_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "path",
+        "syntax_ok",
+        "lines",
+        "findings",
+        "limitations",
+        "language",
+        "coverage",
+        "suppressed_findings",
+        "policy_diagnostics",
+        "original_finding_count"
+      ],
+      "type": "object"
+    },
+    "suggest_formatting_patch": {
+      "additionalProperties": true,
+      "properties": {
+        "limitations": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "skipped": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "reason"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "suggestions": {
+          "items": {
+            "additionalProperties": true,
+            "properties": {
+              "action": {
+                "type": "string"
+              },
+              "changed_lines": {
+                "items": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              "evidence": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "unified_diff": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "path",
+              "changed_lines",
+              "unified_diff",
+              "evidence",
+              "action"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "suggestions",
+        "skipped",
+        "limitations"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/ahmedsaeed1-eng/patchpilot-mcp/blob/main/schemas/tool-results-v0.4.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Required stable result fields; additive output fields may appear.",
+  "title": "PatchPilot v0.4 Public Tool Result Contracts"
+}

@@ -64,6 +64,12 @@ class ChangedFile:
     hunks: int = 0
     added_lines: list[int] = field(default_factory=list)
     removed_lines: list[int] = field(default_factory=list)
+    old_context: list[tuple[int, str]] = field(default_factory=list)
+    new_context: list[tuple[int, str]] = field(default_factory=list)
+    old_ranges: list[tuple[int, int]] = field(default_factory=list)
+    new_ranges: list[tuple[int, int]] = field(default_factory=list)
+    old_eof: int | None = None
+    new_eof: int | None = None
     old_end: int = -1
     new_end: int = -1
     old_mode: str | None = None
@@ -353,31 +359,45 @@ def parse_diff(text: str) -> tuple[list[ChangedFile], list[dict]]:
         if old < current.old_end or new < current.new_end:
             raise InputError("Hunks overlap or are out of order")
         current.old_end, current.new_end = old + old_count, new + new_count
+        current.old_ranges.append((old, old_count))
+        current.new_ranges.append((new, new_count))
         current.hunks += 1
         old_left, new_left = old_count, new_count
         i += 1
         prior_line = False
+        last_kind = None
+
+        def eof_marker():
+            if last_kind in (" ", "-"):
+                current.old_eof = old - 1
+            if last_kind in (" ", "+"):
+                current.new_eof = new - 1
+
         while old_left or new_left:
             if i >= len(lines):
                 raise InputError("Truncated hunk")
             row = lines[i]
             if row == "\\ No newline at end of file" and prior_line:
+                eof_marker()
                 i += 1
                 prior_line = False
                 continue
             if not row or row[0] not in " +-":
                 raise InputError(f"Invalid hunk body at diff line {i+1}")
             kind, value = row[0], row[1:]
+            last_kind = kind
             if kind in " -":
+                current.old_context.append((old, value))
                 if kind == "-":
                     current.removed_lines.append(old)
                 old += 1
                 old_left -= 1
             if kind in " +":
+                current.new_context.append((new, value))
                 if kind == "+":
                     current.added += 1
                     current.added_lines.append(new)
-                    if value.endswith((" ", "\t")) and len(issues) < MAX_FINDINGS:
+                    if value.endswith((" ", "\t")):
                         issues.append(
                             finding(
                                 "TRAILING_WHITESPACE",
@@ -398,6 +418,7 @@ def parse_diff(text: str) -> tuple[list[ChangedFile], list[dict]]:
             i += 1
             prior_line = True
         if i < len(lines) and lines[i] == "\\ No newline at end of file" and prior_line:
+            eof_marker()
             i += 1
     finish()
     if not files:
@@ -496,6 +517,7 @@ def review_diff(diff: str, change_budget: int = 300, file_budget: int = 10) -> d
             for f in files
         ],
         findings=issues[:MAX_FINDINGS],
+        omitted_findings=max(0, len(issues) - MAX_FINDINGS),
         limitations=[
             "Only supplied unified-diff text was reviewed, not the project.",
             "Effort describes change size, not security or correctness.",

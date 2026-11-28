@@ -108,7 +108,7 @@ class SnapshotTests(unittest.TestCase):
     def test_explicit_unchecked_unsupported_fragment(self):
         r = review_snapshot(
             [
-                {"path": "a.go", "source": "function ???"},
+                {"path": "a.unknown", "source": "function ???"},
                 {
                     "path": "b.py",
                     "source": "def f(:",

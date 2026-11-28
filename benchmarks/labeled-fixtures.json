@@ -1,0 +1,18 @@
+[
+  {"name":"python_duplicate_dict_key","args":["python","--path","sample.py","--complete-module"],"source":"settings = {'units': 1, 'units': 2}\n","expected":[{"code":"DUPLICATE_LITERAL_KEY","line":1}]},
+  {"name":"python_unreachable_statement","args":["python","--path","sample.py","--complete-module"],"source":"def item_count():\n    return 4\n    print('not reached')\n","expected":[{"code":"UNREACHABLE_STATEMENT","line":3}]},
+  {"name":"python_duplicate_definition","args":["python","--path","sample.py","--complete-module"],"source":"def total():\n    return 3\n\ndef total():\n    return 4\n","expected":[{"code":"DUPLICATE_DEFINITION","line":4}]},
+  {"name":"python_unused_import","args":["python","--path","sample.py","--complete-module"],"source":"import math\n\ndef item_count():\n    return 2\n","expected":[{"code":"POSSIBLY_UNUSED_IMPORT","line":1}]},
+  {"name":"python_mutable_default","args":["python","--path","sample.py","--complete-module"],"source":"def add_label(labels=[]):\n    labels.append('new')\n    return labels\n","expected":[{"code":"MUTABLE_DEFAULT","line":1}]},
+  {"name":"python_bare_except","args":["python","--path","sample.py","--complete-module"],"source":"def parse_count(value):\n    try:\n        return int(value)\n    except:\n        return 0\n","expected":[{"code":"BARE_EXCEPT","line":4}]},
+  {"name":"python_builtin_shadowing","args":["python","--path","sample.py","--complete-module"],"source":"def item_count():\n    list = [1, 2]\n    return len(list)\n","expected":[{"code":"BUILTIN_SHADOWING","line":2}]},
+  {"name":"python_unused_local","args":["python","--path","sample.py","--complete-module"],"source":"def item_count(value):\n    discarded = value + 1\n    return value\n","expected":[{"code":"POSSIBLY_UNUSED_LOCAL","line":2}]},
+  {"name":"python_branch_threshold","args":["python","--path","sample.py","--complete-module","--complexity-threshold","3"],"source":"def classify(value):\n    if value < 0:\n        return 'negative'\n    if value == 0:\n        return 'zero'\n    return 'positive'\n","expected":[{"code":"BRANCH_COMPLEXITY","line":1}]},
+  {"name":"python_syntax","args":["python","--path","sample.py","--complete-module"],"source":"def broken(:\n    return 2\n","expected":[{"code":"PYTHON_SYNTAX","line":1}]},
+  {"name":"python_clean_control","args":["python","--path","sample.py","--complete-module"],"source":"from math import sqrt\n\ndef radius(area):\n    if area < 0:\n        return None\n    return sqrt(area)\n","expected":[]},
+  {"name":"json_duplicate_object_key","args":["json","--path","sample.json"],"source":"{\n  \"units\": 1,\n  \"units\": 2\n}\n","expected":[{"code":"JSON_DUPLICATE_KEY","line":3}]},
+  {"name":"json_syntax","args":["json","--path","sample.json"],"source":"{\"units\": }\n","expected":[{"code":"JSON_SYNTAX","line":1}]},
+  {"name":"json_clean_distinct_objects","args":["json","--path","sample.json"],"source":"[{\"units\":1},{\"units\":2}]\n","expected":[]},
+  {"name":"typescript_grammar_error","args":["javascript","--language","typescript","--path","sample.ts"],"source":"const units: = ;\n","expected":[{"code":"JS_TS_SYNTAX","line":1}]},
+  {"name":"typescript_clean_control","args":["javascript","--language","typescript","--path","sample.ts"],"source":"const units: number = 2;\n","expected":[]}
+]

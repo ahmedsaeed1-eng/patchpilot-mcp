@@ -1,0 +1,526 @@
+{
+  "patchpilot_version": "0.4.0",
+  "source_ref": "v0.4.0-final-core-80-tests",
+  "source_python_files_sha256": "ec84f64a3cc12cca8de7dc2dcf566aa8a8c06dee36e1bc1c9bf7a8efd5788003",
+  "environment": {
+    "python": "3.12.14",
+    "os": "Linux",
+    "architecture": "x86_64"
+  },
+  "workload": {
+    "synthetic": true,
+    "files": 60,
+    "languages": {
+      "py": 48,
+      "json": 8,
+      "ts": 4
+    },
+    "changed_files": [
+      "src/module_03.py",
+      "web/module_01.ts"
+    ],
+    "unmodified_files": 58,
+    "full_source_utf8_bytes": 253795,
+    "changed_source_utf8_bytes": 7610,
+    "diff_totals": {
+      "files": 2,
+      "added": 2,
+      "removed": 2,
+      "churn": 4
+    },
+    "open_findings_match": true,
+    "full_and_incremental_manifests_equal": true,
+    "same_diff_results_match": true,
+    "open_findings": [
+      {
+        "id": "pp-e6b6dec3f62a4619f373b810",
+        "code": "JSON_DUPLICATE_KEY",
+        "path": "config/warehouse_00.json",
+        "line": 3,
+        "column": 3
+      },
+      {
+        "id": "pp-55f8f5da3e1f83834499d545",
+        "code": "DUPLICATE_LITERAL_KEY",
+        "path": "src/module_03.py",
+        "line": 2,
+        "column": 27
+      }
+    ]
+  },
+  "baseline_one_time": {
+    "input": {
+      "utf8_bytes": 272076,
+      "unicode_characters": 271500,
+      "tokenizer_token_count": 76202
+    },
+    "single_cold_wall_ms": 290.742,
+    "response_utf8_bytes": 51407,
+    "checked_files": 60,
+    "open_findings": 1
+  },
+  "measurement": {
+    "repeats_per_path": 11,
+    "warmups_per_path": 2,
+    "order": "Alternating full/incremental order each iteration",
+    "timing_scope": "Sum of end-to-end local CLI subprocess wall times for snapshot and identical diff, including process startup and response serialization. Input construction and JSON result parsing outside timer.",
+    "input_scope": "Exact UTF-8 stdin payloads, including final JSON newline; both paths send the identical diff; incremental includes complete digest inventory, previous manifest, and previous open findings.",
+    "tokenizer": {
+      "status": "available",
+      "package": "tiktoken",
+      "package_version": "0.14.0",
+      "encoding": "o200k_base",
+      "scope": "Exact encoding of each CLI stdin string, summed; no messages, API framing, or billable-token claim."
+    }
+  },
+  "full": {
+    "snapshot": {
+      "utf8_bytes": 272075,
+      "unicode_characters": 271499,
+      "tokenizer_token_count": 76203
+    },
+    "same_diff": {
+      "utf8_bytes": 758,
+      "unicode_characters": 747,
+      "tokenizer_token_count": 224
+    },
+    "total_input": {
+      "utf8_bytes": 272833,
+      "unicode_characters": 272246,
+      "tokenizer_token_count": 76427
+    },
+    "response_utf8_bytes": 54656,
+    "snapshot_checked_files": 60,
+    "open_findings": 2,
+    "wall_time": {
+      "runs_ms": [
+        340.316,
+        330.924,
+        326.618,
+        363.7,
+        345.559,
+        334.132,
+        315.472,
+        318.012,
+        351.299,
+        323.648,
+        313.458
+      ],
+      "median_ms": 330.924,
+      "min_ms": 313.458,
+      "p95_nearest_rank_ms": 363.7
+    }
+  },
+  "incremental": {
+    "snapshot": {
+      "utf8_bytes": 28635,
+      "unicode_characters": 28624,
+      "tokenizer_token_count": 10925
+    },
+    "same_diff": {
+      "utf8_bytes": 758,
+      "unicode_characters": 747,
+      "tokenizer_token_count": 224
+    },
+    "total_input": {
+      "utf8_bytes": 29393,
+      "unicode_characters": 29371,
+      "tokenizer_token_count": 11149
+    },
+    "response_utf8_bytes": 46244,
+    "snapshot_checked_files": 2,
+    "open_findings": 2,
+    "wall_time": {
+      "runs_ms": [
+        108.907,
+        106.526,
+        105.247,
+        120.679,
+        112.155,
+        103.778,
+        108.464,
+        101.088,
+        102.832,
+        104.114,
+        111.217
+      ],
+      "median_ms": 106.526,
+      "min_ms": 101.088,
+      "p95_nearest_rank_ms": 120.679
+    }
+  },
+  "steady_state_input_reduction_percent": {
+    "utf8_bytes": 89.227,
+    "unicode_characters": 89.212,
+    "tokenizer_token_count": 85.412
+  },
+  "median_wall_speedup_full_divided_by_incremental": 3.107,
+  "labeled_synthetic_checks": {
+    "dataset": "Hand-labeled synthetic fixtures selected to exercise documented ordinary correctness/maintainability rules and clean controls, not a random or real-world project sample.",
+    "fixtures": 16,
+    "exact_match_fixtures": 16,
+    "expected_observations": 13,
+    "matched_observations": 13,
+    "missing_observations": 0,
+    "unexpected_observations": 0,
+    "results": [
+      {
+        "name": "python_duplicate_dict_key",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "DUPLICATE_LITERAL_KEY",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "DUPLICATE_LITERAL_KEY",
+            "line": 1,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_unreachable_statement",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "UNREACHABLE_STATEMENT",
+            "line": 3
+          }
+        ],
+        "observed": [
+          {
+            "code": "UNREACHABLE_STATEMENT",
+            "line": 3,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_duplicate_definition",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "DUPLICATE_DEFINITION",
+            "line": 4
+          }
+        ],
+        "observed": [
+          {
+            "code": "DUPLICATE_DEFINITION",
+            "line": 4,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_unused_import",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "POSSIBLY_UNUSED_IMPORT",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "POSSIBLY_UNUSED_IMPORT",
+            "line": 1,
+            "severity": "info"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_mutable_default",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "MUTABLE_DEFAULT",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "MUTABLE_DEFAULT",
+            "line": 1,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_bare_except",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "BARE_EXCEPT",
+            "line": 4
+          }
+        ],
+        "observed": [
+          {
+            "code": "BARE_EXCEPT",
+            "line": 4,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_builtin_shadowing",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "BUILTIN_SHADOWING",
+            "line": 2
+          }
+        ],
+        "observed": [
+          {
+            "code": "BUILTIN_SHADOWING",
+            "line": 2,
+            "severity": "info"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_unused_local",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "POSSIBLY_UNUSED_LOCAL",
+            "line": 2
+          }
+        ],
+        "observed": [
+          {
+            "code": "POSSIBLY_UNUSED_LOCAL",
+            "line": 2,
+            "severity": "info"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_branch_threshold",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "BRANCH_COMPLEXITY",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "BRANCH_COMPLEXITY",
+            "line": 1,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "python_syntax",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "PYTHON_SYNTAX",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "PYTHON_SYNTAX",
+            "line": 1,
+            "severity": "error"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": false,
+        "coverage": null
+      },
+      {
+        "name": "python_clean_control",
+        "synthetic": true,
+        "expected": [],
+        "observed": [],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "json_duplicate_object_key",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "JSON_DUPLICATE_KEY",
+            "line": 3
+          }
+        ],
+        "observed": [
+          {
+            "code": "JSON_DUPLICATE_KEY",
+            "line": 3,
+            "severity": "warning"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "json_syntax",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "JSON_SYNTAX",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "JSON_SYNTAX",
+            "line": 1,
+            "severity": "error"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": false,
+        "coverage": null
+      },
+      {
+        "name": "json_clean_distinct_objects",
+        "synthetic": true,
+        "expected": [],
+        "observed": [],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": null
+      },
+      {
+        "name": "typescript_grammar_error",
+        "synthetic": true,
+        "expected": [
+          {
+            "code": "JS_TS_SYNTAX",
+            "line": 1
+          }
+        ],
+        "observed": [
+          {
+            "code": "JS_TS_SYNTAX",
+            "line": 1,
+            "severity": "error"
+          }
+        ],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": false,
+        "coverage": "grammar_checked"
+      },
+      {
+        "name": "typescript_clean_control",
+        "synthetic": true,
+        "expected": [],
+        "observed": [],
+        "missing": [],
+        "unexpected": [],
+        "exact_match": true,
+        "syntax_ok": true,
+        "coverage": "grammar_checked"
+      }
+    ]
+  },
+  "near_limit_json": {
+    "kind": "Synthetic valid JSON: 1,200 inventory objects plus deterministic padding",
+    "input_utf8_bytes": 261888,
+    "documented_cap_bytes": 262144,
+    "cap_utilization_percent": 99.902,
+    "response_utf8_bytes": 357,
+    "syntax_ok": true,
+    "findings": 0,
+    "repeats": 11,
+    "warmups": 2,
+    "wall_time": {
+      "runs_ms": [
+        54.046,
+        55.655,
+        51.788,
+        54.671,
+        55.009,
+        55.719,
+        51.899,
+        55.123,
+        53.271,
+        52.621,
+        54.264
+      ],
+      "median_ms": 54.264,
+      "min_ms": 51.788,
+      "p95_nearest_rank_ms": 55.719
+    },
+    "timing_scope": "End-to-end CLI JSON review, including subprocess startup and response serialization; no project code execution."
+  },
+  "limitations": [
+    "Synthetic deterministic workload; not representative of arbitrary repositories or model prompts.",
+    "Initial full baseline/manifest is a one-time additional cost, shown separately; incremental reuses caller-retained manifest and findings.",
+    "Unchanged files are not freshly analyzed; digest equality and a prior review stamp do not establish correctness.",
+    "Creating and refreshing a real project's digests, reading files, transport framing, tool schemas, output tokens and agent reasoning are not included in input-token measurements.",
+    "Runtime is local machine-specific CLI latency, not model latency or network latency. No project tests executed and no billable/provider cost measured.",
+    "Hand-labeled fixtures are targeted synthetic cases; counts do not establish real-world precision, recall, or a false-positive rate."
+  ]
+}

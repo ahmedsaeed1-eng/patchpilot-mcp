@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- Verify supplied post-change text and optional baseline against diff/path/hunk coordinates, including complete added files; separate changed, preexisting, unknown and immutable full-file parse findings.
+- Add explicit TOML severity and complexity policies and reasoned heuristic-only inline suppression; report capped observations and policy diagnostics.
+- Add Go/Java/C#/Dart static grammar checks and conservative JS/TS lexical/reachability hints.
+- Compare caller-supplied simple Python and JS/TS call contracts, reporting unknown dynamic cases.
+- Import already-generated external SARIF metadata without executing or discovering anything; preserve per-result/location identity and provenance.
+- Add compact severity-aware projection and context-verified formatting-only suggestions, six tools and a manually selected MCP prompt.
+- Generate versioned JSON result schemas and verify them with the real MCP client; optional manual integration examples.
+- Previous manifest review stamps require revalidation under the new version/policy.
+
 ## 0.3.0
 
 - Added JavaScript/JSX/TypeScript/TSX static syntax checks using Tree-sitter.

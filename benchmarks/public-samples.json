@@ -1,0 +1,66 @@
+[
+  {
+    "id": "click-unused-import",
+    "repo": "pallets/click",
+    "parent": "ba3f66f1f6ddab5f8e4b9e0f2e94f588315f878f",
+    "commit": "73a3eba573d19265820b3184137fecde1e3afc77",
+    "path": "click/exceptions.py",
+    "license_type": "BSD-3-Clause-style",
+    "license_path": "LICENSE",
+    "license_url": "https://github.com/pallets/click/blob/73a3eba573d19265820b3184137fecde1e3afc77/LICENSE",
+    "license_blob_sha": "1704daa2c04139c5b2d1ac0bd4e1f21dab6d6b34",
+    "before_blob_sha": "f182673d2c1896ad94982573e34554a4b32b18d1",
+    "after_blob_sha": "75c78e5dd3c1dee15a235fb73c2dbf1acf521926",
+    "labels": {
+      "before": [
+        {
+          "code": "POSSIBLY_UNUSED_IMPORT",
+          "line": 1
+        }
+      ],
+      "after": []
+    },
+    "manual_notes": "Before: sys is imported at line 1 without any explicit reads in the full file; the upstream commit removes that exact import. Other imports are used, and no other selected rule observation is expected."
+  },
+  {
+    "id": "sampleproject-keywords",
+    "repo": "pypa/sampleproject",
+    "parent": "3b0207a3396b634e41af20e82e0c710194d5f5dd",
+    "commit": "45225b8095590e6f03790dd77ccb92671bc3c788",
+    "path": "setup.py",
+    "license_type": "MIT",
+    "license_path": "LICENSE.txt",
+    "license_url": "https://github.com/pypa/sampleproject/blob/45225b8095590e6f03790dd77ccb92671bc3c788/LICENSE.txt",
+    "license_blob_sha": "c74aceda037b84c08858a7d653a956e65355fa6a",
+    "before_blob_sha": "e2adf6a3b59744ce7d9614837d2c01376f662fa3",
+    "after_blob_sha": "6c7158612a77a101326d7a0203819f1f475cdf0f",
+    "labels": {
+      "before": [],
+      "after": []
+    },
+    "manual_notes": "Only packaging keyword metadata/comments change. Both files are valid Python; imports are explicitly used. Keyword semantics are outside PatchPilot's rules. No finding expected before or after."
+  },
+  {
+    "id": "jsonschema-unused-import",
+    "repo": "python-jsonschema/jsonschema",
+    "parent": "18510ad3e5fe640c8f7a4ab375788aa45c2c0536",
+    "commit": "e5f12dde9e5769020e8f0625c64bbf875e83e8fd",
+    "path": "jsonschema/tests/test_cli.py",
+    "license_type": "MIT",
+    "license_path": "COPYING",
+    "license_url": "https://github.com/python-jsonschema/jsonschema/blob/e5f12dde9e5769020e8f0625c64bbf875e83e8fd/COPYING",
+    "license_blob_sha": "af9cfbdb134f42e5205ecbad597421d778826481",
+    "before_blob_sha": "676731b53583bc58c4432b1e99c61ddd2f38b2a7",
+    "after_blob_sha": "84d5eaf4354d19384dcbefb6ec9a62de286fb2aa",
+    "labels": {
+      "before": [
+        {
+          "code": "POSSIBLY_UNUSED_IMPORT",
+          "line": 5
+        }
+      ],
+      "after": []
+    },
+    "manual_notes": "Before: os is imported at line 5 with no explicit reads in the complete test module; the upstream commit removes that exact import. Other imports are used and no other selected rule observation is expected. Source is parsed only, never executed."
+  }
+]

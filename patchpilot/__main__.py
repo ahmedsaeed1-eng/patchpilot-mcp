@@ -8,6 +8,11 @@ from .json_review import review_json
 from .js_review import review_javascript
 from .sarif import export_sarif
 from .snapshot import review_snapshot, attach_ids, MAX_BATCH_BYTES
+from .changed import review_source, review_changed
+from .signatures import compare_call_signature
+from .external_sarif import import_external_sarif
+from .compact import compact_report
+from .formatting import suggest_formatting_patch
 
 
 def main() -> int:
@@ -39,11 +44,32 @@ def main() -> int:
         help="Convert supplied findings array or report JSON from stdin to SARIF",
     )
     sub.add_parser("snapshot", help="Read snapshot request JSON from stdin")
+    for action in [
+        "source",
+        "changed",
+        "signature",
+        "import-sarif",
+        "compact",
+        "formatting",
+    ]:
+        sub.add_parser(
+            action, help="Read an explicit structured JSON request from stdin"
+        )
     args = parser.parse_args()
     try:
         limit = (
             MAX_BATCH_BYTES * 6 + MAX_BYTES
-            if args.action in {"snapshot", "sarif"}
+            if args.action
+            in {
+                "snapshot",
+                "sarif",
+                "source",
+                "changed",
+                "signature",
+                "import-sarif",
+                "compact",
+                "formatting",
+            }
             else MAX_BYTES
         )
         raw = sys.stdin.buffer.read(limit + 1)
@@ -71,6 +97,48 @@ def main() -> int:
                 request = request.get("open_findings", request.get("findings"))
             print(json.dumps(export_sarif(request), indent=2, ensure_ascii=True))
             return 0
+        elif args.action in {
+            "source",
+            "changed",
+            "signature",
+            "import-sarif",
+            "compact",
+            "formatting",
+        }:
+            request = json.loads(text)
+            if not isinstance(request, dict):
+                raise InputError("Expected request object")
+            required, optional, fn = {
+                "source": (
+                    {"source"},
+                    {
+                        "path",
+                        "language",
+                        "config_toml",
+                        "start_line",
+                        "complete",
+                        "complexity_threshold",
+                    },
+                    review_source,
+                ),
+                "changed": ({"diff", "entries"}, {"config_toml"}, review_changed),
+                "signature": (
+                    {"call_source", "signature"},
+                    {"language"},
+                    compare_call_signature,
+                ),
+                "import-sarif": ({"sarif_text"}, {"diff"}, import_external_sarif),
+                "compact": ({"report"}, {"max_findings"}, compact_report),
+                "formatting": ({"diff", "entries"}, set(), suggest_formatting_patch),
+            }[args.action]
+            if not required <= request.keys() or set(request) - required - optional:
+                raise InputError("Invalid request fields")
+            report = fn(**request)
+            if args.action in {"signature", "import-sarif", "compact", "formatting"}:
+                print(json.dumps(report, indent=2, ensure_ascii=True))
+                return int(
+                    args.action == "signature" and report["status"] == "mismatch"
+                )
         else:
             request = json.loads(text)
             if (
@@ -84,6 +152,7 @@ def main() -> int:
                     "complexity_threshold",
                     "recheck_unchanged",
                     "previous_findings",
+                    "config_toml",
                 }
             ):
                 raise InputError("Malformed snapshot request")
@@ -91,6 +160,15 @@ def main() -> int:
         if args.action in {"diff", "python", "javascript"}:
             report["findings"] = attach_ids(report["findings"])
         print(json.dumps(report, indent=2, ensure_ascii=True))
+        if (
+            args.action in {"source", "changed"}
+            and not any(f["severity"] == "error" for f in report["findings"])
+            and (
+                report.get("syntax_ok", True) is None
+                or report.get("coverage_complete", True) is False
+            )
+        ):
+            return 3
         return (
             1
             if (
