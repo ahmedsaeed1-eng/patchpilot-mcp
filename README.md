@@ -10,7 +10,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776ab?style=flat-square&logo=python&logoColor=white)](pyproject.toml) [![Protocol](https://img.shields.io/badge/MCP-stdio-7047b5?style=flat-square)](https://modelcontextprotocol.io/) [![CLI](https://img.shields.io/badge/CLI-stdin%20%2F%20JSON-e8b04b?style=flat-square)](#quick-start-explicit-cli) [![License](https://img.shields.io/badge/license-MIT-087f8c?style=flat-square)](LICENSE)
 
-PatchPilot helps coding agents and developers inspect *explicitly supplied changes* after an edit. It extracts changed line locations, highlights ordinary Python correctness and maintainability issues, strict JSON syntax and duplicate object keys, JavaScript/JSX/TypeScript/TSX grammar and conservative maintainability diagnostics, Go/Java/C#/Dart grammar diagnostics, tracks a change budget and guides targeted testing. A caller-retained manifest allows repeated reviews to skip unchanged, previously reviewed source. It does not execute project code, edit files, inspect the workspace, perform vulnerability discovery or contact external services. It can summarize metadata from externally generated SARIF reports without executing the external tools.
+PatchPilot helps coding agents and developers inspect *explicitly supplied changes* after an edit. It extracts changed line locations, highlights ordinary Python correctness and maintainability issues, strict JSON syntax and duplicate object keys, JavaScript/JSX/TypeScript/TSX grammar and conservative maintainability diagnostics, Go/Java/C#/Dart grammar diagnostics, tracks a change budget and guides targeted testing. A caller-retained manifest allows repeated reviews to skip unchanged, previously reviewed source. It does not execute project code, edit files, perform vulnerability discovery or contact external services. The stdin and MCP interfaces do not inspect the workspace; the opt-in Git CLI reads only staged changes. It can summarize metadata from externally generated SARIF reports without executing the external tools.
 
 > **Review contract:** your agent supplies the diff and the affected source, PatchPilot returns observations and next actions. The agent decides what to fix and runs the relevant project tests.
 
@@ -98,7 +98,23 @@ python -m patchpilot sarif < report.json
 
 Replace the illustrative filename with an actual affected source file. The tool itself never opens a path; redirection is performed by the calling shell. You can also install the project and call `patchpilot` instead of `python -m patchpilot`.
 
-For a caller-controlled Git workflow, supply the particular staged diff:
+For one-command Git review, run this from the repository after you stage your changes:
+
+```sh
+patchpilot git-staged
+```
+
+This explicit CLI command reads staged regular-file changes and their local Git blobs,
+not the working-tree copies. It passes the staged patch and baseline to
+`review_changed` and returns the same JSON report and exit contract. It does not
+stage files, write a commit, run hooks or run project code. Binary files, symlinks,
+submodule changes and unresolved merges are rejected rather than reported clean.
+Renames are represented as a deletion and an addition. Defaults are bounded:
+100 changed files, 256 KiB per blob or patch, 1 MiB combined text and a 25-second
+Git collection deadline. Network-dependent missing blobs are not fetched.
+The stdin commands and MCP tools remain explicit-input only.
+
+For diff metadata without reading Git blobs, supply the staged diff yourself:
 
 ```sh
 git diff --cached --no-color --no-ext-diff --no-textconv | python -m patchpilot diff

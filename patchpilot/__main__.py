@@ -1,4 +1,4 @@
-"""Explicit stdin review; never discovers files or invokes source-control commands."""
+"""Explicit stdin review and opt-in staged Git review."""
 
 import argparse
 import json
@@ -89,6 +89,9 @@ def _parser():
         help="Convert supplied findings array or report JSON from stdin to SARIF",
     )
     sub.add_parser("snapshot", help="Read snapshot request JSON from stdin")
+    sub.add_parser(
+        "git-staged", help="Review staged Git changes without modifying files"
+    )
     for action in [
         "source",
         "changed",
@@ -231,11 +234,20 @@ def _execute(args, raw, text):
     return _json_review(args.action, text)
 
 
+def _dispatch(args):
+    if args.action == "git-staged":
+        from .git_review import review_staged_git
+
+        report = review_staged_git()
+        return report, _review_exit(report, args.action)
+    raw, text = _read_input(args.action)
+    return _execute(args, raw, text)
+
+
 def main() -> int:
     args = _parser().parse_args()
     try:
-        raw, text = _read_input(args.action)
-        report, status = _execute(args, raw, text)
+        report, status = _dispatch(args)
         print(json.dumps(report, indent=2, ensure_ascii=True))
         return status
     except EncodingError as exc:
