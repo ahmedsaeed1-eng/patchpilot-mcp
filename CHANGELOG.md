@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add the opt-in, read-only `git-staged` CLI for reviewing staged regular-file changes and their baselines in one command; MCP inputs are unchanged.
+
 ## 0.4.2
 
 - Provide stable `INPUT_ENCODING` classification and zero-based raw-byte offset on invalid UTF-8 CLI input, retaining exit 2 and the human-readable error.
